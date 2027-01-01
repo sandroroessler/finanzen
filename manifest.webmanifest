@@ -1,5 +1,5 @@
 {
-  "name": "Finanzen", "short_name": "Finanzen", "lang": "de-CH", "start_url": "./", "scope": "./", "display": "standalone",
-  "background_color": "#f2f4fb", "theme_color": "#f2f4fb",
+  "name": "Flinis", "short_name": "Flinis", "lang": "de-CH", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#3d4ee8", "theme_color": "#f2f4fb",
   "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }]
 }

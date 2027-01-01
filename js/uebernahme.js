@@ -15,7 +15,7 @@ export async function packe(daten) {
 export async function entpacke(link) {
   const kasten = [...String(link).matchAll(/```(?:text)?([^`]+)```/g)].at(-1)?.[1] ?? String(link);
   const code = kasten.replace(/\s/g, '').split(ANFANG).at(-1).replace(/[>)]+$/, '');
-  if (!/^[\w-]{20,}$/.test(code) || code.length > 4e6) throw new Error('Kein Finanzen-Link');
+  if (!/^[\w-]{20,}$/.test(code) || code.length > 4e6) throw new Error('Kein Flinis-Link');
   const roh = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
   return JSON.parse(new TextDecoder().decode(await durch(Uint8Array.from(roh, (z) => z.charCodeAt(0)), new DecompressionStream('deflate-raw'))));
 }

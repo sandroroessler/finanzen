@@ -1,4 +1,4 @@
-# Finanzen
+# Flinis
 
 Finanzplan-App fürs iPhone, ohne Konto und offline. Aufbau und Regeln stehen in `README.md`.
 
