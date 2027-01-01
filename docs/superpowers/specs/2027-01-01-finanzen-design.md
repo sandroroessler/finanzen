@@ -18,7 +18,7 @@
 - Ändert sich eine Annahme, rechnen sich alle Monate neu.
 - Der Plan selbst (Posten, Namen, Beträge) ist Teil der Daten, nicht des Codes. Er kommt über den persönlichen Link aufs Gerät.
 
-**Aufbau:** Die App öffnet auf der Kasse: Betrag tippen, Posten wählen, eintragen. Der Rest sinkt schon beim Tippen. Oben stehen die Seiten Kasse, Monat, Schulden, Sparen und Jahr, jede mit eigener Farbe nach den Schweizer Banknoten. Unter dem Farbfeld steht ein Kassenbuch mit Linien, keine Karten.
+**Aufbau:** Helle Übersicht aus Kacheln, vom Nutzer aus drei Richtungen gewählt. Oben, was bis zum Lohn frei ist, darunter Schulden, Gespartes und die letzten Einträge. Unten das Menü mit Übersicht, Monat, Schulden und Sparen, in der Mitte das Plus zum Eintragen.
 
 **Obsidian:** Jeder neue, geänderte oder gelöschte Eintrag und jede geänderte Annahme schreibt die Notiz «Finanzen <Jahr>» neu. Sie enthält den ganzen Stand und am Schluss einen Link zum Zurückholen. Die App kann Obsidian nur öffnen, nicht im Hintergrund schreiben. Ging das nicht auf, bleibt der Eintrag als «noch nicht in Obsidian» sichtbar. Obsidian schreibt nicht zurück in die App.
 

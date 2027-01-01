@@ -6,27 +6,26 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Finanzen</title>
-  <meta name="theme-color" content="#0b6348">
+  <meta name="theme-color" content="#f2f4fb">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Finanzen">
   <meta name="robots" content="noindex">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/icon-192.png">
-  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="kopf">
-    <nav id="nav" aria-label="Seiten" hidden>
-      <a href="#/kasse">Kasse</a><a href="#/monat">Monat</a><a href="#/schulden">Schulden</a><a href="#/sparen">Sparen</a><a href="#/jahr">Jahr</a>
-      <a class="zahnrad" href="#/einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></a>
-    </nav>
-    <div id="feld"></div>
-  </header>
+  <header id="feld"></header>
   <main id="inhalt" tabindex="-1"></main>
+  <nav id="nav" aria-label="Hauptmenü" hidden><div>
+    <a href="#/start" data-symbol="start">Übersicht</a><a href="#/monat" data-symbol="monat">Monat</a>
+    <button type="button" class="plus" id="plus" data-symbol="plus" aria-label="Eintragen"></button>
+    <a href="#/schulden" data-symbol="schulden">Schulden</a><a href="#/sparen" data-symbol="sparen">Sparen</a>
+  </div></nav>
   <dialog id="blatt" aria-labelledby="blatt-titel"><div id="blatt-inhalt"></div></dialog>
   <p class="meldung" id="meldung" role="status"></p>
   <script type="module" src="js/app.js"></script>

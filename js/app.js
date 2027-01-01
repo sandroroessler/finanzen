@@ -3,20 +3,22 @@ import { $, zustand, setze, melde, setzeDesign, imBeispiel } from './basis.js';
 import { rechne } from './rechnen.js';
 import { ANFANG } from './uebernahme.js';
 import { bereiteVor } from './obsidian.js';
-import { zeigeKasse } from './kasse.js';
+import { zeigeStart } from './start.js';
+import { zeigeEintragen } from './eintragen.js';
+import { symbol } from './symbole.js';
 import { zeigeMonat, zeigeSchulden, zeigeSparen, zeigeJahr } from './seiten.js';
 import { zeigeEinstellungen, zeigeAnnahmen, zeigeNotiz, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
 
-const SEITEN = { kasse: zeigeKasse, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz };
+const SEITEN = { start: zeigeStart, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz };
 let vorher = null;
 
 function zeichne() {
-  const [, name = 'kasse', id] = location.hash.split('/');
-  const seite = zustand.daten && Object.hasOwn(SEITEN, name) ? name : 'kasse';
+  const [, name = 'start', id] = location.hash.split('/');
+  const seite = zustand.daten && Object.hasOwn(SEITEN, name) ? name : 'start';
   document.body.dataset.seite = seite;
   $('nav').hidden = !zustand.daten;
   for (const a of document.querySelectorAll('#nav a')) {
-    if (a.hash === `#/${seite}` || (['annahmen', 'notiz'].includes(seite) && a.hash === '#/einstellungen')) a.setAttribute('aria-current', 'page');
+    if (a.hash === `#/${seite}` || (['einstellungen', 'annahmen', 'notiz', 'jahr'].includes(seite) && a.hash === '#/start')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   if (zustand.daten) SEITEN[seite](id); else zeigeWillkommen();
@@ -55,13 +57,18 @@ async function ladeBeispiel() {
 
 async function start() {
   if (imBeispiel) await ladeBeispiel();
+  for (const e of document.querySelectorAll('[data-symbol]')) e.prepend(symbol(e.dataset.symbol));
+  $('plus').addEventListener('click', () => zeigeEintragen());
   const nimmLink = () => {
     if (!location.hash.startsWith(ANFANG)) return null;
     const link = location.hash;
-    history.replaceState(null, '', '#/kasse');
+    history.replaceState(null, '', '#/start');
     return link;
   };
   const link = nimmLink();
+  // Auf dem iPhone liegt die Tastatur über der Seite. Das Blatt rückt darum nach oben.
+  const sicht = window.visualViewport;
+  sicht?.addEventListener('resize', () => document.documentElement.style.setProperty('--tastatur', `${Math.max(0, Math.round(innerHeight - sicht.height))}px`));
   history.scrollRestoration = 'manual';
   zeichne();
   addEventListener('hashchange', () => { const l = nimmLink(); $('blatt').close(); zeichne(); if (l) uebernimmLink(l); });
