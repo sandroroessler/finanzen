@@ -15,9 +15,9 @@ test('Notiz zeigt Stand und Einträge und lässt sich zurückholen', async () =>
 });
 test('Im Monat steht der Monat', () => assert.match(notizText(d, 'x', new Date(2027, 1, 1)), /## Januar, bis 24\. Feb\./));
 test('Adresse überschreibt die eigene Notiz, Sonderzeichen bleiben heil', () => {
-  const a = new URL(notizAdresse({ vault: 'Mein Vault ', ordner: '/Geld/../Plan:' }, 'Finanzen 2027', 'a & b\nc'));
+  const a = new URL(notizAdresse({ vault: 'Mein Vault ', ordner: '/Geld/../Plan:' }, 'Flinis 2027', 'a & b\nc'));
   assert.equal(a.searchParams.get('vault'), 'Mein Vault ');
-  assert.equal(a.searchParams.get('file'), 'Geld/Plan/Finanzen 2027');
+  assert.equal(a.searchParams.get('file'), 'Geld/Plan/Flinis 2027');
   assert.equal(a.searchParams.get('content'), 'a & b\nc');
   assert.equal(a.searchParams.get('overwrite'), 'true');
   assert.equal(new URL(notizAdresse({ vault: 'v' }, 'n', null)).searchParams.get('clipboard'), 'true');

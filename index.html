@@ -5,12 +5,12 @@
   <!-- Die App lädt nur Dateien von ihrer eigenen Adresse und schickt nichts ins Internet. «wasm-unsafe-eval» braucht die Texterkennung in lib/. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Finanzen</title>
+  <title>Flinis</title>
   <meta name="theme-color" content="#f2f4fb">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Finanzen">
+  <meta name="apple-mobile-web-app-title" content="Flinis">
   <meta name="robots" content="noindex">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -19,6 +19,15 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Startanimation. Läuft allein mit CSS, js/auftakt.js räumt sie weg. -->
+  <div class="auftakt" id="auftakt" aria-hidden="true">
+    <svg viewBox="0 0 512 512">
+      <path class="stamm" pathLength="100" d="M207 394V226a92 92 0 0 1 92-92h37"/>
+      <path class="strich" pathLength="100" d="M136 258h180"/>
+      <g class="rollt"><g class="dreht"><circle cx="348" cy="368" r="56"/><path d="M348 340v56"/></g></g>
+    </svg>
+    <p>Flinis</p>
+  </div>
   <header id="feld"></header>
   <main id="inhalt" tabindex="-1"></main>
   <nav id="nav" aria-label="Hauptmenü" hidden><div>

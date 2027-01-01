@@ -1,5 +1,6 @@
 // Start der App und Wechsel zwischen den Seiten
 import { $, zustand, setze, melde, setzeDesign, imBeispiel } from './basis.js';
+import { beginneAuftakt } from './auftakt.js';
 import { rechne } from './rechnen.js';
 import { ANFANG } from './uebernahme.js';
 import { bereiteVor } from './obsidian.js';
@@ -57,6 +58,8 @@ async function ladeBeispiel() {
   setze(daten);
 }
 
+const beendeAuftakt = beginneAuftakt();
+
 async function start() {
   if (imBeispiel) await ladeBeispiel();
   for (const e of document.querySelectorAll('[data-symbol]')) e.prepend(symbol(e.dataset.symbol));
@@ -80,8 +83,9 @@ async function start() {
   // Nach Mitternacht oder am Lohntag stimmt der alte Stand nicht mehr
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('blatt').open && !['einstellungen'].includes(document.body.dataset.seite)) zeichne(); });
   $('blatt').addEventListener('click', (e) => { if (e.target === $('blatt')) $('blatt').close(); });
+  await beendeAuftakt();
   if (link) await uebernimmLink(link);
   if (zustand.daten && !imBeispiel) bereiteVor(zustand.daten);
   if (!('beispiel' in document.documentElement.dataset)) richteOfflineEin();
 }
-start().catch((f) => { console.error(f); melde('Etwas ist schiefgelaufen. Öffne die App nochmals.'); });
+start().catch((f) => { console.error(f); beendeAuftakt(); melde('Etwas ist schiefgelaufen. Öffne die App nochmals.'); });

@@ -6,7 +6,7 @@ const sauber = (text) => String(text).replace(/[|`[\]<>\s]+/g, ' ').trim();
 const tabelle = (kopf, zeilen) => [`| ${kopf.join(' | ')} |`, `|${kopf.map((_, i) => (i ? ' ---: ' : ' --- ')).join('|')}|`, ...zeilen.map((z) => `| ${z.join(' | ')} |`)];
 const oder = (x) => (x === null ? '' : franken(x));
 
-export const notizName = (daten) => `Finanzen ${daten.plan.jahr}`;
+export const notizName = (daten) => `Flinis ${daten.plan.jahr}`;
 export const bereinigePfad = (pfad) => String(pfad ?? '').split('/').map((t) => t.replace(/[\\:*?"<>|#^[\]]/g, '').trim()).filter((t) => t && !/^\.+$/.test(t)).join('/');
 
 export function notizText(daten, link, jetzt = new Date()) {
@@ -17,7 +17,7 @@ export function notizText(daten, link, jetzt = new Date()) {
   const m = r.monate[Math.max(0, nr - 1)];
   const namen = new Map([...plan.uebergang.posten, ...plan.gruppen.flatMap((g) => g.posten)].map((p) => [p.id, p.name]));
   const z = ['---', 'tags:', '  - finanzen', `stand: ${heute}T${uhrzeit(jetzt)}`, '---', '',
-    `> [!info] Diese Notiz schreibt die App «Finanzen» bei jedem Eintrag neu. Eigene Notizen bitte in eine andere Datei.`, '',
+    `> [!info] Diese Notiz schreibt die App «Flinis» bei jedem Eintrag neu. Eigene Notizen bitte in eine andere Datei.`, '',
     `Stand: ${tagKurz(heute)} ${jetzt.getFullYear()}, ${uhrzeit(jetzt)} Uhr. Alles in CHF.`, ''];
   const ende = `bis ${tagKurz(endeVon(nr, plan).toISOString().slice(0, 10))}`;
   if (nr === 0) {

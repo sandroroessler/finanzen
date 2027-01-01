@@ -47,14 +47,14 @@ const dateiWahl = () => {
 };
 
 export function zeigeWillkommen() {
-  $('feld').replaceChildren(neu('h1', {}, 'Finanzen'), neu('p', {}, 'Noch kein Plan auf diesem Gerät.'));
+  $('feld').replaceChildren(neu('h1', {}, 'Flinis'), neu('p', {}, 'Noch kein Plan auf diesem Gerät.'));
   $('inhalt').replaceChildren(neu('div', { class: 'kachel' }, neu('p', {}, 'Stell dir deinen Finanzplan aus Bausteinen zusammen. Er bleibt auf diesem Gerät.'), neu('button', { class: 'knopf voll', onclick: zeigeNeuerPlan }, 'Selbst zusammenstellen')), neu('div', { class: 'kachel' }, neu('p', {}, 'Hast du schon einen Plan? Dann hol ihn mit deinem Link oder aus einer Datei.'), linkFormular(), dateiWahl(), neu('a', { class: 'knopf', href: './?beispiel' }, 'Beispiel mit erfundenen Zahlen')));
 }
 
 // ---------- Einstellungen
 
 async function sichereDatei() {
-  const datei = new File([JSON.stringify(zustand.daten, null, 1)], `finanzen-${heute()}.json`, { type: 'application/json' });
+  const datei = new File([JSON.stringify(zustand.daten, null, 1)], `flinis-${heute()}.json`, { type: 'application/json' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [datei] })) {
     try { await navigator.share({ files: [datei] }); return; } catch (f) { if (f.name === 'AbortError') return; }
   }
