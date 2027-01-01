@@ -30,9 +30,10 @@ function planwert(regel, nr, k) {
     case 'rate': return Math.min(wert(regel.annahme), schuldOffen(regel.schuld));
     // Jede Karte bekommt ihre Rate und das, was die Karten davor nicht mehr brauchen
     case 'stufe': {
+      if (!k.begonnen(regel.schuld)) return 0;
       const t = (topf[regel.topf] ??= { raten: 0, bezahlt: 0 });
       t.raten += wert(regel.annahme);
-      const da = t.raten - t.bezahlt + (regel.extra ? posten[regel.extra].plan : 0);
+      const da = t.raten - t.bezahlt + (regel.extra ? posten[regel.extra]?.plan ?? 0 : 0);
       const zahlt = Math.max(0, rund(Math.min(da, schuldOffen(regel.schuld))));
       t.bezahlt += zahlt;
       return zahlt;
@@ -46,7 +47,7 @@ function planwert(regel, nr, k) {
     case 'ueberschuss': return rund(ein() - summe((regel.monate?.[nr] ?? regel.standard).map(wert)));
     case 'reserve': {
       const t = topf[regel.topf] ?? { raten: 0, bezahlt: 0 };
-      return rund(posten[regel.extra].plan - Math.max(0, t.bezahlt - t.raten));
+      return rund((posten[regel.extra]?.plan ?? 0) - Math.max(0, t.bezahlt - t.raten));
     }
     default: return 0;
   }
@@ -68,29 +69,35 @@ export function rechne({ plan, buchungen }) {
     plan: summe(ueber.map((p) => p.plan)), ist: summe(ueber.map((p) => p.ist ?? 0)),
   };
 
-  let offen = new Map(plan.schulden.map((s) => [s.id, rund(wert(s.start))]));
-  let steuern = new Map(plan.steuern.map((s) => [s.id, rund(wert(s.start))]));
-  let stand = new Map(plan.konten.map((k) => [k.id, rund(k.start ? wert(k.start) : 0)]));
+  // Ein später dazugekommener Kredit oder ein Konto beginnt erst im Monat «ab»
+  const anfangs = (x) => (x.ab > 1 || !x.start ? 0 : rund(wert(x.start)));
+  let offen = new Map(plan.schulden.map((s) => [s.id, anfangs(s)]));
+  let steuern = new Map(plan.steuern.map((s) => [s.id, anfangs(s)]));
+  let stand = new Map(plan.konten.map((k) => [k.id, anfangs(k)]));
 
   const monate = MONATE.map((name, i) => {
     const nr = i + 1;
     const notizen = plan.notizen?.[nr] ?? {};
+    for (const s of plan.schulden) if (s.ab === nr && nr > 1) offen.set(s.id, rund(wert(s.start)));
+    for (const x of plan.konten) if (x.ab === nr && nr > 1) stand.set(x.id, rund(x.start ? wert(x.start) : 0));
     const zins = new Map(plan.schulden.map((s) => [s.id, rund((offen.get(s.id) * wert(s.zins)) / 12)]));
     const posten = {};
     const einIds = plan.gruppen.filter((g) => g.art === 'ein').flatMap((g) => g.posten.map((p) => p.id));
     const k = {
       wert, posten, topf: {}, steuer: {},
+      begonnen: (id) => nr >= (plan.schulden.find((s) => s.id === id)?.ab ?? 1),
       schuldOffen: (id) => rund(offen.get(id) + zins.get(id)),
       steuerOffen: (id) => steuern.get(id),
       ein: () => summe(einIds.map((id) => posten[id].plan)),
     };
     const gruppen = plan.gruppen.map((g) => {
-      const liste = g.posten.map((p) => {
-        const e = { id: p.id, name: p.name, frei: Boolean(p.frei), plan: planwert(p.regel, nr, k), ist: istVon(nr, p.id), notiz: notizen.posten?.[p.id] ?? '' };
+      const alle = g.posten.map((p) => {
+        const e = { id: p.id, name: p.name, frei: Boolean(p.frei), plan: planwert(p.regel, nr, k), ist: istVon(nr, p.id), weg: Boolean(p.weg), notiz: notizen.posten?.[p.id] ?? '' };
         e.gilt = e.ist ?? e.plan;
         posten[p.id] = e;
         return e;
       });
+      const liste = alle.filter((p) => !p.weg || p.ist !== null);
       const mitIst = liste.filter((p) => p.ist !== null);
       return { id: g.id, name: g.name, ein: g.art === 'ein', liste, plan: summe(liste.map((p) => p.plan)), ist: mitIst.length ? summe(mitIst.map((p) => p.ist)) : null };
     });
@@ -105,7 +112,7 @@ export function rechne({ plan, buchungen }) {
       const anfang = offen.get(s.id);
       const { gilt, ist: bezahlt } = posten[s.posten];
       const ende = rund(anfang + zins.get(s.id) - gilt);
-      return { id: s.id, name: s.name, karte: Boolean(s.karte), anfang, zins: zins.get(s.id), bezahlt: gilt, ende, jetzt: bezahlt === null ? anfang : ende };
+      return { id: s.id, name: s.name, karte: Boolean(s.karte), start: rund(wert(s.start)), anfang, zins: zins.get(s.id), bezahlt: gilt, ende, jetzt: bezahlt === null ? anfang : ende };
     });
     const steuer = plan.steuern.map((s) => {
       const anfang = steuern.get(s.id);
@@ -138,7 +145,7 @@ export function rechne({ plan, buchungen }) {
   };
   const jahr = {
     einnahmen: ueberJahr((m) => m.einnahmen), ausgaben: ueberJahr((m) => m.ausgaben), rest: ueberJahr((m) => m.rest),
-    gruppen: plan.gruppen.map((g, i) => ({ name: g.name, ...ueberJahr((m) => m.gruppen[i]), liste: g.posten.map((p) => ({ name: p.name, ...ueberJahr((m) => m.posten[p.id]) })) })),
+    gruppen: plan.gruppen.map((g, i) => ({ name: g.name, ...ueberJahr((m) => m.gruppen[i]), liste: g.posten.map((p) => ({ name: p.name, weg: p.weg, ...ueberJahr((m) => m.posten[p.id]) })).filter((p) => !p.weg || p.ist !== null) })),
   };
-  return { uebergang, monate, jahr };
+  return { uebergang, monate, jahr, schuldStart: summe(plan.schulden.map((s) => wert(s.start))) };
 }

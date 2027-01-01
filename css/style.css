@@ -107,6 +107,28 @@ main > .hinweis { padding: 0 6px; }
 .saeulen span { padding-top: 6px; line-height: 16px; }
 .saeulen [aria-pressed="true"] span { color: var(--text); font-weight: 750; }
 
+/* Baukasten */
+button.kachel { width: 100%; text-align: left; }
+.umschalter.gross { margin: 0; background: var(--fuell); }
+.umschalter.gross button { min-height: 46px; }
+.knopf svg { margin-right: 8px; }
+.fach { margin-top: 22px; }
+.fach h3 { font-size: 1rem; font-weight: 700; }
+.fach .wofuer { margin-top: 10px; }
+.bausteinkopf { display: none; }
+.monatswahl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.monatswahl button { min-height: 44px; border-radius: 12px; background: var(--grund); font-size: .9rem; font-weight: 600; color: var(--leise); }
+.monatswahl [aria-pressed="true"] { background: var(--blau); color: #fff; }
+.schalter { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 12px 0 0; font-size: 1rem; font-weight: 500; color: var(--text); }
+.schalter input { flex: none; width: 26px; min-height: 26px; accent-color: var(--blau); }
+.ergebnis:empty { display: none; }
+.ergebnis { margin-top: 14px; padding: 13px 16px; border-radius: 18px; background: var(--fuell); font-weight: 600; }
+dl { display: grid; gap: 7px; margin: 0; }
+dl div { display: flex; justify-content: space-between; gap: 12px; }
+dt { font-weight: 500; }
+dd { margin: 0; font-weight: 750; text-align: right; }
+.textlink { display: inline-flex; align-items: center; min-height: 44px; color: var(--blau-text); font-weight: 650; }
+
 /* Hinweis zu Obsidian */
 .streifen { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 10px 8px 18px; border-radius: 18px; background: var(--fuell); font-size: .94rem; }
 .streifen button, .streifen a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--blau-text); font-weight: 700; }

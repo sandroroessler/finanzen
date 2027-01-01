@@ -2,7 +2,7 @@
 import { $, neu, zustand, aendere, heute, melde } from './basis.js';
 import { franken, leseBetrag, rund } from './format.js';
 import { periodeVon } from './rechnen.js';
-import { allePosten, buch, eingabe, finde, gruppe, neueBuchung, postenSymbol, zeigeBlatt } from './buch.js';
+import { waehlbar, buch, eingabe, finde, gruppe, neueBuchung, postenSymbol, zeigeBlatt } from './buch.js';
 import { leseQuittung, ordneZu, schluessel, setzeZeilen, summen } from './quittung.js';
 import { symbol } from './symbole.js';
 
@@ -126,7 +126,7 @@ function zeigePruefung(q, notfalls) {
   const aufteilung = neu('ul', { class: 'buch' });
   const artikel = neu('div');
   const fehler = neu('p', { class: 'fehler', role: 'alert' });
-  const liste = () => allePosten(nr).filter((g) => !g.ein).flatMap((g) => g.liste);
+  const liste = () => waehlbar(nr).filter((g) => !g.ein).flatMap((g) => g.liste);
 
   function verteile() {
     nr = periodeVon(datum.value || heute(), plan);
@@ -140,7 +140,7 @@ function zeigePruefung(q, notfalls) {
     aufteilung.replaceChildren(...summen(zeilen).map(({ posten, betrag }) => neu('li', {}, neu('div', { class: 'zeile' }, postenSymbol(posten), neu('span', { class: 'text' }, finde(nr, posten).name), neu('strong', { class: 'wert' }, franken(betrag))))));
     artikel.replaceChildren(...zeilen.map((z, i) => neu('div', { class: 'artikel' }, neu('span', { class: 'text' }, z.name, neu('small', {}, franken(z.betrag))),
       neu('select', { 'aria-label': `Posten für ${z.name}`, onchange: (e) => { z.posten = e.target.value; geaendert.set(z.rest ? 'rest' : i, z.posten); zeichne(); } },
-        allePosten(nr).filter((g) => !g.ein).map((g) => neu('optgroup', { label: g.name }, g.liste.map((p) => neu('option', { value: p.id, selected: p.id === z.posten }, p.name))))))));
+        waehlbar(nr).filter((g) => !g.ein).map((g) => neu('optgroup', { label: g.name }, g.liste.map((p) => neu('option', { value: p.id, selected: p.id === z.posten }, p.name))))))));
   }
   function trageEin() {
     const wert = leseBetrag(total.value);

@@ -5,11 +5,12 @@ import { ANFANG } from './uebernahme.js';
 import { bereiteVor } from './obsidian.js';
 import { zeigeStart } from './start.js';
 import { zeigeEintragen } from './eintragen.js';
+import { zeigeBausteine, zeigeBaustein } from './baukasten.js';
 import { symbol } from './symbole.js';
 import { zeigeMonat, zeigeSchulden, zeigeSparen, zeigeJahr } from './seiten.js';
 import { zeigeEinstellungen, zeigeAnnahmen, zeigeNotiz, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
 
-const SEITEN = { start: zeigeStart, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz };
+const SEITEN = { start: zeigeStart, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz, bausteine: zeigeBausteine };
 let vorher = null;
 
 function zeichne() {
@@ -17,6 +18,7 @@ function zeichne() {
   const seite = zustand.daten && Object.hasOwn(SEITEN, name) ? name : 'start';
   document.body.dataset.seite = seite;
   $('nav').hidden = !zustand.daten;
+  if (['schulden', 'sparen'].includes(seite)) $('nav-konten').href = `#/${seite}`;
   for (const a of document.querySelectorAll('#nav a')) {
     if (a.hash === `#/${seite}` || (['einstellungen', 'annahmen', 'notiz', 'jahr'].includes(seite) && a.hash === '#/start')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -73,6 +75,7 @@ async function start() {
   zeichne();
   addEventListener('hashchange', () => { const l = nimmLink(); $('blatt').close(); zeichne(); if (l) uebernimmLink(l); });
   document.addEventListener('neu-zeichnen', zeichne);
+  document.addEventListener('baustein', (e) => zeigeBaustein(e.detail));
   document.addEventListener('obsidian-stand', () => { if (!$('blatt').open && document.body.dataset.seite !== 'einstellungen') zeichne(); });
   // Nach Mitternacht oder am Lohntag stimmt der alte Stand nicht mehr
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('blatt').open && !['einstellungen'].includes(document.body.dataset.seite)) zeichne(); });

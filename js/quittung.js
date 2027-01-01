@@ -142,13 +142,30 @@ export function postenFuer(art, liste) {
   return (art === 'anderes' ? anderes : essen).id;
 }
 
+// Hat der Nutzer einen genaueren Baustein, geht der vor: Kleider zu «Kleidung» statt zu «Unerwartetes»
+const GENAUER = [
+  [/restaurant|auswärts/i, /restaurant|ristorante|pizzeria|trattoria|gasthof|brasserie|bistro|mcdonald|burger king|menü|kebab|döner/i],
+  [/kaffee|znüni/i, /starbucks|cappuccino|espresso|gipfeli/i],
+  [/kleid/i, /schuhe|jeans|t-?shirt|hemd|hose|jacke|pullover|socken|unterwäsche|h&m|zara|c&a/i],
+  [/apotheke|medikament/i, /apotheke|pharmacie|ibuprofen|dafalgan|aspirin|algifor|tabletten|nasenspray|pflaster|rezept/i],
+  [/benzin|tanken/i, /benzin|diesel|bleifrei|super 95|tankstelle/i],
+  [/parkieren/i, /parking|parkhaus/i],
+  [/haustier/i, /katzenfutter|hundefutter|whiskas|felix|sheba|pedigree|katzenstreu/i],
+  [/pflege/i, /coiffeur|shampoo|duschgel|zahnpasta|deo\b|rasier/i],
+  [/geschenke/i, /geschenk|blumen/i],
+  [/möbel/i, /ikea|möbel|regal|kissen|lampe/i],
+  [/velo/i, /\bvelo/i],
+  [/kinder$/i, /windeln|spielzeug|lego/i],
+];
+const genauer = (text, liste) => { for (const [name, muster] of GENAUER) { if (!muster.test(text)) continue; const p = liste.find((x) => name.test(x.name) && !/versicherung|zulage/i.test(x.name)); if (p) return p.id; } return null; };
+
 // Jeder Artikel bekommt einen Posten. Was fehlt oder zu viel gelesen wurde, steht als eigene Zeile da.
 export function ordneZu(quittung, liste, gelernt = {}) {
   const sonst = quittung.art ?? 'essen';
   // Im Restaurant oder in der Apotheke entscheidet der Laden. Nur im Supermarkt zählt jeder Artikel für sich.
   const mischt = sonst === 'essen';
   const gibt = (id) => liste.some((p) => p.id === id);
-  const fuer = (name, art) => { const g = gelernt[schluessel(name)]; return gibt(g) ? g : postenFuer(art, liste); };
+  const fuer = (name, art) => { const g = gelernt[schluessel(name)]; return gibt(g) ? g : genauer(mischt ? name : quittung.laden ?? name, liste) ?? postenFuer(art, liste); };
   let vorher = null;
   const zeilen = quittung.artikel.map((a) => {
     // Rabatt gehört zum Artikel davor
