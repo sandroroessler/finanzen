@@ -1,0 +1,86 @@
+{
+ "version": 1,
+ "plan": {
+  "titel": "Finanzplan 2027", "jahr": 2027, "lohntag": 25,
+  "annahmen": [
+   {"id":"lohn","name":"Nettolohn","wert":5020,"hinweis":"Erfundener Betrag"},
+   {"id":"lohn13","name":"13. Monatslohn","wert":4600},
+   {"id":"zulage","name":"Zulage pro Woche","wert":210},
+   {"id":"miete","name":"Miete","wert":1300},
+   {"id":"internet","name":"Internet","wert":50},
+   {"id":"kk","name":"Krankenkasse","wert":380},
+   {"id":"rueck","name":"Rückstellungen pro Monat","wert":120},
+   {"id":"kredit","name":"Kredit, Rate","wert":300},
+   {"id":"karteA","name":"Karte A, Rate","wert":100},
+   {"id":"karteB","name":"Karte B, Rate","wert":150},
+   {"id":"handy","name":"Handy","wert":60},
+   {"id":"steuer","name":"Steuern pro Monat","wert":700},
+   {"id":"s3a","name":"Säule 3a","wert":100},
+   {"id":"essen","name":"Essen und Haushalt","wert":700},
+   {"id":"freizeit","name":"Freizeit","wert":200},
+   {"id":"strom","name":"Strom pro Quartal","wert":150},
+   {"id":"jahresrechnung","name":"Jahresrechnungen im Dezember","wert":800},
+   {"id":"kreditStart","name":"Kredit offen, Start","wert":9000},
+   {"id":"karteAStart","name":"Karte A offen, Start","wert":450},
+   {"id":"karteBStart","name":"Karte B offen, Start","wert":2600},
+   {"id":"steuerAltStart","name":"Steuern 2026 offen, Start","wert":5000},
+   {"id":"reserveStart","name":"Reserve, Start","wert":1500},
+   {"id":"rueckStart","name":"Rückstellungskonto, Start","wert":200},
+   {"id":"zinsKredit","name":"Zins Kredit pro Jahr","wert":0.06,"art":"prozent"},
+   {"id":"zinsKarten","name":"Zins Karten pro Jahr","wert":0.12,"art":"prozent"},
+   {"id":"rund","name":"Runder Lohn","wert":5000}
+  ],
+  "uebergang": {"titel":"Bis 24. Januar","hinweis":"Vom Geld auf dem Lohnkonto","posten":[
+   {"id":"u-essen","name":"Lebensmittel","plan":500,"frei":true},
+   {"id":"u-puffer","name":"Puffer","plan":250}
+  ]},
+  "gruppen": [
+   {"id":"einnahmen","name":"Einnahmen","art":"ein","posten":[
+    {"id":"lohn","name":"Nettolohn","regel":{"art":"fix","annahme":"lohn"}},
+    {"id":"lohn13","name":"13. Monatslohn","regel":{"art":"monate","monate":{"11":{"annahme":"lohn13"}}}},
+    {"id":"zulage","name":"Zulage","regel":{"art":"monate","monate":{"2":{"annahme":"zulage"},"5":{"annahme":"zulage","teil":[3,7]}}}}]},
+   {"id":"wohnen","name":"Wohnen","posten":[
+    {"id":"miete","name":"Miete","regel":{"art":"fix","annahme":"miete"}},
+    {"id":"internet","name":"Internet","regel":{"art":"fix","annahme":"internet"}}]},
+   {"id":"versicherung","name":"Versicherung und Rückstellungen","posten":[
+    {"id":"kk","name":"Krankenkasse","regel":{"art":"fix","annahme":"kk"}},
+    {"id":"rueck","name":"Rückstellungen","regel":{"art":"fix","annahme":"rueck"}}]},
+   {"id":"raten","name":"Kredit und Raten","posten":[
+    {"id":"kredit","name":"Kredit","regel":{"art":"rate","annahme":"kredit","schuld":"kredit"}},
+    {"id":"karteA","name":"Karte A","regel":{"art":"stufe","topf":"karten","annahme":"karteA","schuld":"karteA"}},
+    {"id":"karteB","name":"Karte B","regel":{"art":"stufe","topf":"karten","annahme":"karteB","schuld":"karteB","extra":"lohn13"}}]},
+   {"id":"abos","name":"Handy und Abos","posten":[
+    {"id":"handy","name":"Handy","regel":{"art":"fix","annahme":"handy"}}]},
+   {"id":"steuern","name":"Steuern","posten":[
+    {"id":"steuerAlt","name":"Steuern 2026","regel":{"art":"steuer","budget":"steuer","schuld":"steuerAlt"}},
+    {"id":"steuerNeu","name":"Rücklage Steuern 2027","regel":{"art":"steuer","budget":"steuer"}}]},
+   {"id":"sparen","name":"Vorsorge und Sparen","posten":[
+    {"id":"s3a","name":"Säule 3a","regel":{"art":"fix","annahme":"s3a"}},
+    {"id":"ueberschuss","name":"Überschuss","regel":{"art":"ueberschuss","standard":["rund"],"monate":{"11":["rund","lohn13"]}}},
+    {"id":"reserve","name":"Reserve","regel":{"art":"reserve","extra":"lohn13","topf":"karten"}}]},
+   {"id":"leben","name":"Leben","posten":[
+    {"id":"essen","name":"Essen und Haushalt","frei":true,"regel":{"art":"fix","annahme":"essen"}},
+    {"id":"freizeit","name":"Freizeit","frei":true,"regel":{"art":"fix","annahme":"freizeit"}},
+    {"id":"unerwartet","name":"Unerwartetes","regel":{"art":"offen"}}]}
+  ],
+  "schulden": [
+   {"id":"kredit","name":"Kredit","start":"kreditStart","zins":"zinsKredit","posten":"kredit"},
+   {"id":"karteA","name":"Karte A","start":"karteAStart","zins":"zinsKarten","posten":"karteA","karte":true},
+   {"id":"karteB","name":"Karte B","start":"karteBStart","zins":"zinsKarten","posten":"karteB","karte":true}
+  ],
+  "steuern": [{"id":"steuerAlt","name":"Steuern 2026","start":"steuerAltStart","posten":"steuerAlt"}],
+  "konten": [
+   {"id":"reserve","name":"Reserve","start":"reserveStart","ein":{"posten":"reserve"}},
+   {"id":"rueck","name":"Rückstellungen","start":"rueckStart","ein":{"posten":"rueck"},"aus":{"3":["strom"],"6":["strom"],"9":["strom"],"12":["strom","jahresrechnung"]}},
+   {"id":"ueberschuss","name":"Überschuss","ein":{"posten":"ueberschuss"}},
+   {"id":"parkiert","name":"Steuern, parkiert","ein":{"posten":"steuerAlt","monate":[1]},"leeren":[2]}
+  ],
+  "notizen": {"1":{"posten":{"rueck":"Für Strom und Jahresrechnungen"},"rest":"Am 24. Februar in die Reserve"}},
+  "unsicher": ["Alle Beträge sind erfunden."]
+ },
+ "buchungen": [
+  {"id":"b1","monat":0,"posten":"u-essen","betrag":86.4,"datum":"2026-12-28","notiz":"Wocheneinkauf"},
+  {"id":"b2","monat":0,"posten":"u-essen","betrag":42.15,"datum":"2026-12-31","notiz":""}
+ ],
+ "einstellungen": {}
+}

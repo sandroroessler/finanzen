@@ -1,0 +1,63 @@
+// Start der App und Wechsel zwischen den Seiten
+import { $, zustand, setze, melde, setzeDesign, imBeispiel } from './basis.js';
+import { ANFANG } from './uebernahme.js';
+import { bereiteVor } from './obsidian.js';
+import { zeigeKasse } from './kasse.js';
+import { zeigeMonat, zeigeSchulden, zeigeSparen, zeigeJahr } from './seiten.js';
+import { zeigeEinstellungen, zeigeAnnahmen, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
+
+const SEITEN = { kasse: zeigeKasse, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen };
+let vorher = null;
+
+function zeichne() {
+  const [, name = 'kasse', id] = location.hash.split('/');
+  const seite = zustand.daten && Object.hasOwn(SEITEN, name) ? name : 'kasse';
+  document.body.dataset.seite = seite;
+  $('nav').hidden = !zustand.daten;
+  for (const a of document.querySelectorAll('#nav a')) {
+    if (a.hash === `#/${seite}` || (seite === 'annahmen' && a.hash === '#/einstellungen')) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  if (zustand.daten) SEITEN[seite](id); else zeigeWillkommen();
+  setzeDesign();
+  if (vorher !== null && vorher !== seite) { scrollTo(0, 0); $('inhalt').focus({ preventScroll: true }); }
+  vorher = seite;
+}
+
+async function richteOfflineEin() {
+  const sage = (t) => { zustand.offline = t; if ($('offline')) $('offline').textContent = t; };
+  if (location.hostname === 'localhost' && !new URLSearchParams(location.search).has('offline')) { sage('Vorschau, ohne Offline-Speicher.'); return; }
+  if (!('serviceWorker' in navigator)) { sage('Offline geht nur über eine https-Adresse.'); return; }
+  try {
+    if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => melde('Neue Fassung geladen. Sie erscheint beim nächsten Öffnen.'), { once: true });
+    const r = await navigator.serviceWorker.register('sw.js');
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
+    await navigator.serviceWorker.ready;
+    const fassung = Math.max(...(await caches.keys()).map((k) => Number(k.match(/^finanzen-v(\d+)$/)?.[1] ?? 0)));
+    sage(`Läuft auch ohne Internet. Fassung ${fassung}.`);
+  } catch { sage('Der Offline-Betrieb liess sich nicht einrichten. Öffne die App nochmals mit Internet.'); }
+  navigator.storage?.persist?.().catch(() => {});
+}
+
+async function start() {
+  if (imBeispiel) setze(await (await fetch('data/beispiel.json')).json());
+  const nimmLink = () => {
+    if (!location.hash.startsWith(ANFANG)) return null;
+    const link = location.hash;
+    history.replaceState(null, '', '#/kasse');
+    return link;
+  };
+  const link = nimmLink();
+  history.scrollRestoration = 'manual';
+  zeichne();
+  addEventListener('hashchange', () => { const l = nimmLink(); $('blatt').close(); zeichne(); if (l) uebernimmLink(l); });
+  document.addEventListener('neu-zeichnen', zeichne);
+  document.addEventListener('obsidian-stand', () => { if (!$('blatt').open && document.body.dataset.seite !== 'einstellungen') zeichne(); });
+  // Nach Mitternacht oder am Lohntag stimmt der alte Stand nicht mehr
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('blatt').open && !['einstellungen'].includes(document.body.dataset.seite)) zeichne(); });
+  $('blatt').addEventListener('click', (e) => { if (e.target === $('blatt')) $('blatt').close(); });
+  if (link) await uebernimmLink(link);
+  if (zustand.daten) bereiteVor(zustand.daten);
+  richteOfflineEin();
+}
+start().catch((f) => { console.error(f); melde('Etwas ist schiefgelaufen. Öffne die App nochmals.'); });
