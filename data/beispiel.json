@@ -32,7 +32,7 @@
   ],
   "uebergang": {"titel":"Bis 24. Januar","hinweis":"Vom Geld auf dem Lohnkonto","posten":[
    {"id":"u-essen","name":"Lebensmittel","plan":500,"frei":true},
-   {"id":"u-puffer","name":"Puffer","plan":250}
+   {"id":"u-puffer","name":"Puffer","symbol":"schirm","plan":250}
   ]},
   "gruppen": [
    {"id":"einnahmen","name":"Einnahmen","art":"ein","posten":[
@@ -40,27 +40,27 @@
     {"id":"lohn13","name":"13. Monatslohn","regel":{"art":"monate","monate":{"11":{"annahme":"lohn13"}}}},
     {"id":"zulage","name":"Zulage","regel":{"art":"monate","monate":{"2":{"annahme":"zulage"},"5":{"annahme":"zulage","teil":[3,7]}}}}]},
    {"id":"wohnen","name":"Wohnen","posten":[
-    {"id":"miete","name":"Miete","regel":{"art":"fix","annahme":"miete"}},
-    {"id":"internet","name":"Internet","regel":{"art":"fix","annahme":"internet"}}]},
+    {"id":"miete","name":"Miete","symbol":"haus","regel":{"art":"fix","annahme":"miete"}},
+    {"id":"internet","name":"Internet","symbol":"wifi","regel":{"art":"fix","annahme":"internet"}}]},
    {"id":"versicherung","name":"Versicherung und Rückstellungen","posten":[
-    {"id":"kk","name":"Krankenkasse","regel":{"art":"fix","annahme":"kk"}},
+    {"id":"kk","name":"Krankenkasse","symbol":"schild","regel":{"art":"fix","annahme":"kk"}},
     {"id":"rueck","name":"Rückstellungen","regel":{"art":"fix","annahme":"rueck"}}]},
    {"id":"raten","name":"Kredit und Raten","posten":[
-    {"id":"kredit","name":"Kredit","regel":{"art":"rate","annahme":"kredit","schuld":"kredit"}},
+    {"id":"kredit","name":"Kredit","symbol":"amt","regel":{"art":"rate","annahme":"kredit","schuld":"kredit"}},
     {"id":"karteA","name":"Karte A","regel":{"art":"stufe","topf":"karten","annahme":"karteA","schuld":"karteA"}},
     {"id":"karteB","name":"Karte B","regel":{"art":"stufe","topf":"karten","annahme":"karteB","schuld":"karteB","extra":"lohn13"}}]},
    {"id":"abos","name":"Handy und Abos","posten":[
-    {"id":"handy","name":"Handy","regel":{"art":"fix","annahme":"handy"}}]},
+    {"id":"handy","name":"Handy","symbol":"handy","regel":{"art":"fix","annahme":"handy"}}]},
    {"id":"steuern","name":"Steuern","posten":[
     {"id":"steuerAlt","name":"Steuern 2026","regel":{"art":"steuer","budget":"steuer","schuld":"steuerAlt"}},
     {"id":"steuerNeu","name":"Rücklage Steuern 2027","regel":{"art":"steuer","budget":"steuer"}}]},
    {"id":"sparen","name":"Vorsorge und Sparen","posten":[
-    {"id":"s3a","name":"Säule 3a","regel":{"art":"fix","annahme":"s3a"}},
+    {"id":"s3a","name":"Säule 3a","symbol":"sparen","regel":{"art":"fix","annahme":"s3a"}},
     {"id":"ueberschuss","name":"Überschuss","regel":{"art":"ueberschuss","standard":["rund"],"monate":{"11":["rund","lohn13"]}}},
-    {"id":"reserve","name":"Reserve","regel":{"art":"reserve","extra":"lohn13","topf":"karten"}}]},
+    {"id":"reserve","name":"Reserve","symbol":"schirm","regel":{"art":"reserve","extra":"lohn13","topf":"karten"}}]},
    {"id":"leben","name":"Leben","posten":[
     {"id":"essen","name":"Essen und Haushalt","frei":true,"regel":{"art":"fix","annahme":"essen"}},
-    {"id":"freizeit","name":"Freizeit","frei":true,"regel":{"art":"fix","annahme":"freizeit"}},
+    {"id":"freizeit","name":"Freizeit","symbol":"spass","frei":true,"regel":{"art":"fix","annahme":"freizeit"}},
     {"id":"unerwartet","name":"Unerwartetes","regel":{"art":"offen"}}]}
   ],
   "schulden": [

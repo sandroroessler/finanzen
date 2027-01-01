@@ -5,7 +5,7 @@ import { pruefe, speichern, SCHLUESSEL } from './speicher.js';
 import { entpacke } from './uebernahme.js';
 import { bereinigePfad, notizName, notizText } from './notiz.js';
 import { sende, stand, zurueck, merkeAenderung } from './obsidian.js';
-import { gruppe, buch, zeile, zeigeBlatt, eingabe } from './buch.js';
+import { gruppe, buch, zeile, zeigeBlatt, eingabe, kopf } from './buch.js';
 
 const roh = (id, rest = {}) => neu('input', { id, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', ...rest });
 
@@ -28,7 +28,7 @@ async function uebernimm(lies) {
   setze(daten);
   merkeAenderung();
   setzeDesign();
-  location.hash = '#/kasse';
+  location.hash = '#/start';
   document.dispatchEvent(new Event('neu-zeichnen'));
   melde('Dein Finanzplan ist da.');
   return true;
@@ -46,8 +46,8 @@ const dateiWahl = () => {
 };
 
 export function zeigeWillkommen() {
-  $('feld').replaceChildren(neu('h1', {}, 'Finanzen'), neu('strong', { class: 'zahl' }, '0.00'), neu('p', {}, 'Noch kein Plan auf diesem Gerät.'));
-  $('inhalt').replaceChildren(neu('div', { class: 'willkommen' }, neu('p', {}, 'Füge deinen persönlichen Link ein. Der Plan bleibt auf diesem Gerät.'), linkFormular(), dateiWahl(), neu('a', { class: 'knopf', href: './?beispiel' }, 'Beispiel mit erfundenen Zahlen')));
+  $('feld').replaceChildren(neu('h1', {}, 'Finanzen'), neu('p', {}, 'Noch kein Plan auf diesem Gerät.'));
+  $('inhalt').replaceChildren(neu('div', { class: 'kachel' }, neu('p', {}, 'Füge deinen persönlichen Link ein. Der Plan bleibt auf diesem Gerät.'), linkFormular(), dateiWahl(), neu('a', { class: 'knopf', href: './?beispiel' }, 'Beispiel mit erfundenen Zahlen')));
 }
 
 // ---------- Einstellungen
@@ -93,7 +93,7 @@ function obsidianFormular() {
 
 export function zeigeEinstellungen() {
   const design = neu('select', { id: 'design', onchange: (e) => { if (stelleEin((x) => { x.design = e.target.value; })) setzeDesign(); } }, [['auto', 'Wie das Gerät'], ['hell', 'Hell'], ['dunkel', 'Dunkel']].map(([w, t]) => neu('option', { value: w, selected: w === (zustand.daten.einstellungen.design ?? 'auto') }, t)));
-  $('feld').replaceChildren(neu('h1', {}, 'Einstellungen'));
+  kopf('Einstellungen', '', '#/start', 'Übersicht');
   $('inhalt').replaceChildren(...[imBeispiel ? gruppe('Obsidian', null, neu('p', { class: 'hinweis' }, 'In der richtigen App verbindest du hier deinen Vault. Danach öffnet jeder Eintrag kurz Obsidian und schreibt die Notiz neu. Im Beispiel ist das ausgeschaltet.')) : obsidianFormular(),
     gruppe('Plan', null, buch(zeile('Annahmen', 'Lohn, Raten, Zinsen und Startwerte', 'Ändern', null, () => { location.hash = '#/annahmen'; }))),
     gruppe('Aussehen', null, eingabe('Hell oder dunkel', design)),
@@ -117,17 +117,17 @@ function annahmeBlatt(a) {
   } }, eingabe(prozent ? 'Prozent pro Jahr' : 'Betrag in CHF', feld), fehler, neu('button', { type: 'submit', class: 'knopf voll' }, 'Speichern')), neu('p', { class: 'hinweis' }, 'Alle Monate rechnen sich neu, auch vergangene Pläne. Deine Einträge bleiben.'));
 }
 export function zeigeAnnahmen() {
-  $('feld').replaceChildren(neu('h1', {}, 'Annahmen'), neu('p', {}, 'Tippe auf einen Wert, um ihn zu ändern. Alle Monate rechnen sich neu.'));
-  $('inhalt').replaceChildren(buch(...zustand.daten.plan.annahmen.map((a) => zeile(a.name, a.hinweis, zeigeWert(a), null, () => annahmeBlatt(a)))));
+  kopf('Annahmen', 'Tippe auf einen Wert, um ihn zu ändern. Alle Monate rechnen sich neu.', '#/einstellungen', 'Einstellungen');
+  $('inhalt').replaceChildren(neu('div', { class: 'gruppe' }, buch(...zustand.daten.plan.annahmen.map((a) => zeile(a.name, a.hinweis, zeigeWert(a), null, () => annahmeBlatt(a))))));
 }
 
 // ---------- Die Notiz, wie sie in Obsidian steht. Versteht nur, was notiz.js schreibt.
 
 const fett = (text) => text.split('**').map((t, i) => (i % 2 ? neu('b', {}, t) : t));
 export function zeigeNotiz() {
-  $('feld').replaceChildren(neu('h1', {}, `Notiz «${notizName(zustand.daten)}»`), neu('p', {}, 'So steht sie in Obsidian. Jeder Eintrag schreibt sie neu.'));
+  kopf(notizName(zustand.daten), 'So steht die Notiz in Obsidian. Jeder Eintrag schreibt sie neu.', '#/einstellungen', 'Einstellungen');
   const text = notizText(zustand.daten, '(hier steht der Link zum Zurückholen)', zustand.tag ? new Date(`${zustand.tag}T12:00`) : new Date()).split('---\n').slice(2).join('---\n');
-  $('inhalt').replaceChildren(neu('article', { class: 'notiz' }, text.split(/\n{2,}/).filter((b) => b.trim()).map((block) => {
+  $('inhalt').replaceChildren(neu('article', { class: 'kachel notiz' }, text.split(/\n{2,}/).filter((b) => b.trim()).map((block) => {
     const z = block.trim().split('\n');
     if (z[0].startsWith('### ')) return neu('h3', {}, z[0].slice(4));
     if (z[0].startsWith('## ')) return neu('h2', {}, z[0].slice(3));

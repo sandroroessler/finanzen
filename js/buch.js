@@ -1,13 +1,36 @@
 // Bausteine des Kassenbuchs und das Blatt zum Eintragen und Ändern
-import { $, neu, zeichen, zustand, aendere, heute, melde, frage, imBeispiel } from './basis.js';
+import { $, neu, zustand, aendere, heute, melde, frage, imBeispiel } from './basis.js';
 import { franken, leseBetrag, tagKurz, MONATE } from './format.js';
 import { stand, sende } from './obsidian.js';
 import { periodeVon } from './rechnen.js';
+import { symbol } from './symbole.js';
 
-const HAKEN = 'M5 12.500l4.500 4.500L19 7';
+// Ein Posten kann im Plan ein eigenes Symbol haben. Sonst entscheidet, wie er gerechnet wird.
+const TON = { korb: '#e08a00', spass: '#e0457b', karte: '#f0603f', amt: '#5566d8', blitz: '#e0a800', haus: '#2a8fd0', schild: '#12a67c', handy: '#8a5ad6', rechnung: '#6a7394', lohn: '#12a67c', rad: '#12a0b0', schirm: '#2a8fd0', tv: '#8a5ad6', musik: '#c04ac0', wifi: '#2a8fd0', sparen: '#12a67c' };
+const NACH_ART = { rate: 'karte', stufe: 'karte', steuer: 'amt', ueberschuss: 'sparen', reserve: 'schirm', offen: 'blitz' };
+export function postenSymbol(id) {
+  const { plan } = zustand.daten;
+  const g = plan.gruppen.find((x) => x.posten.some((p) => p.id === id));
+  const p = g?.posten.find((x) => x.id === id) ?? plan.uebergang.posten.find((x) => x.id === id);
+  return zeichne(p?.symbol ?? (g?.art === 'ein' ? 'lohn' : p?.frei ? 'korb' : NACH_ART[p?.regel?.art] ?? 'rechnung'));
+}
+export function zeichne(name) {
+  const e = neu('span', { class: 'symbol', 'aria-hidden': 'true' }, symbol(name));
+  e.style.setProperty('--ton', TON[name] ?? TON.rechnung);
+  return e;
+}
 
-export const gruppe = (titel, rechts, ...inhalt) => neu('section', { class: 'gruppe' }, neu('div', { class: 'titel' }, neu('h2', {}, titel), rechts !== null && neu('span', {}, rechts)), inhalt);
-export const zeile = (name, klein, wert, wertKlein, ziel) => neu('li', {}, neu(ziel ? 'button' : 'div', { class: 'zeile', onclick: ziel }, neu('span', {}, name, klein && neu('small', {}, klein)), neu('span', {}, neu('strong', {}, wert), wertKlein && neu('small', {}, wertKlein))));
+// Seitenkopf. Mit «zurueck» steht darüber der Weg zur vorigen Seite.
+export function kopf(titel, text, ziel, zielName, rechts) {
+  $('feld').replaceChildren(...[ziel && neu('a', { class: 'zurueck', href: ziel }, symbol('links'), zielName), neu('div', { class: 'kopfzeile' }, neu('h1', {}, titel), rechts), text && neu('p', {}, text)].filter(Boolean));
+}
+export const balken = (anteil, art = '') => {
+  const i = neu('i', { class: anteil <= 0 && 'null' });
+  i.style.width = `${Math.min(100, Math.max(0, anteil * 100))}%`;
+  return neu('span', { class: `balken ${art}`, 'aria-hidden': 'true' }, i);
+};
+export const gruppe = (titel, rechts, ...inhalt) => neu('section', { class: 'gruppe' }, neu('div', { class: 'titel' }, neu('h2', {}, titel), rechts && (rechts.nodeType ? rechts : neu('span', {}, rechts))), inhalt);
+export const zeile = (name, klein, wert, wertKlein, ziel, bild) => neu('li', {}, neu(ziel ? 'button' : 'div', { class: 'zeile', onclick: ziel }, bild, neu('span', { class: 'text' }, name, klein && neu('small', {}, klein)), neu('span', { class: 'wert' }, neu('strong', {}, wert), wertKlein && neu('small', {}, wertKlein))));
 export const buch = (...zeilen) => neu('ul', { class: 'buch' }, zeilen);
 
 export const allePosten = (nr) => (nr === 0 ? [{ name: zustand.daten.plan.uebergang.titel, liste: zustand.sicht.uebergang.liste }] : zustand.sicht.monate[nr - 1].gruppen);
@@ -18,6 +41,7 @@ export const neueBuchung = (monat, posten, betrag, datum = heute(), notiz = '') 
 
 // Sagt, ob der Stand in Obsidian ist, und lässt Offenes nachholen
 export function obsidianStreifen() {
+  if (imBeispiel && document.body.dataset.seite !== 'start') return null;
   if (imBeispiel) return neu('div', { class: 'streifen' }, neu('p', {}, 'Beispiel mit erfundenen Zahlen'), neu('a', { href: '#/notiz' }, 'Notiz ansehen'));
   const { obsidian } = zustand.daten.einstellungen;
   if (!obsidian?.verbunden) return neu('div', { class: 'streifen' }, neu('p', {}, 'Obsidian ist noch nicht verbunden.'), neu('a', { href: '#/einstellungen' }, 'Verbinden'));
@@ -31,11 +55,11 @@ export function postenZeile(nr, p, ein) {
   const ueber = !ein && hat && p.ist > p.plan;
   return neu('li', {},
     neu('button', { class: 'zeile', onclick: () => postenBlatt(nr, p.id) },
-      neu('span', {}, p.name, p.notiz && neu('small', {}, p.notiz)),
-      neu('span', {}, hat ? neu('strong', { class: ueber && 'zuviel' }, franken(p.ist)) : neu('span', { class: 'offen' }, franken(p.plan)), hat && p.ist !== p.plan && neu('small', {}, `Plan ${franken(p.plan)}`))),
+      postenSymbol(p.id), neu('span', { class: 'text' }, p.name, p.notiz && neu('small', {}, p.notiz)),
+      neu('span', { class: 'wert' }, hat ? neu('strong', { class: ueber && 'zuviel' }, franken(p.ist)) : neu('span', { class: 'offen' }, franken(p.plan)), hat && p.ist !== p.plan && neu('small', {}, `Plan ${franken(p.plan)}`))),
     !p.frei && (hat
-      ? neu('span', { class: 'haken ja' }, zeichen(HAKEN))
-      : p.plan > 0 ? neu('button', { class: 'haken', 'aria-label': `${p.name} wie geplant eintragen, ${franken(p.plan)}`, onclick: () => wieGeplant(nr, [p]) }, zeichen(HAKEN)) : neu('span', { class: 'haken' })));
+      ? neu('span', { class: 'haken ja' }, symbol('haken'))
+      : p.plan > 0 ? neu('button', { class: 'haken', 'aria-label': `${p.name} wie geplant eintragen, ${franken(p.plan)}`, onclick: () => wieGeplant(nr, [p]) }, symbol('haken')) : neu('span', { class: 'haken' })));
 }
 
 export function wieGeplant(nr, liste) {
@@ -46,14 +70,14 @@ export function wieGeplant(nr, liste) {
 export const buchungsZeile = (b, mitName = true) => {
   const p = finde(b.monat, b.posten);
   const wann = `${tagKurz(b.datum)}${b.notiz ? `, ${b.notiz}` : ''}`;
-  return zeile(mitName ? p.name : wann, mitName ? wann : null, franken(b.betrag), b.betrag < 0 ? 'zurück' : null, () => buchungsBlatt(b));
+  return zeile(mitName ? p.name : wann, mitName ? wann : null, franken(b.betrag), b.betrag < 0 ? 'zurück' : null, () => buchungsBlatt(b), mitName && postenSymbol(b.posten));
 };
 
 // ---------- Blatt
 
 const schliesse = () => $('blatt').close();
 export function zeigeBlatt(titel, ...inhalt) {
-  $('blatt-inhalt').replaceChildren(neu('div', { class: 'blatt-kopf' }, neu('h2', { id: 'blatt-titel' }, titel), neu('button', { onclick: schliesse }, 'Schliessen')), ...inhalt.filter(Boolean));
+  $('blatt-inhalt').replaceChildren(neu('div', { class: 'blatt-kopf' }, neu('h2', { id: 'blatt-titel' }, titel), neu('button', { class: 'rund', 'aria-label': 'Schliessen', onclick: schliesse }, symbol('zu'))), ...inhalt.filter(Boolean));
   if (!$('blatt').open) $('blatt').showModal();
 }
 export const eingabe = (name, feld) => neu('div', { class: 'eingabe' }, neu('label', { for: feld.id }, name), feld);

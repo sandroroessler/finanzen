@@ -29,17 +29,6 @@ export function neu(tag, eigenschaften = {}, ...kinder) {
   e.append(...kinder.flat().filter((k) => k !== null && k !== undefined && k !== false));
   return e;
 }
-export function zeichen(pfad) {
-  const e = neu('span', { 'aria-hidden': 'true' });
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  s.setAttribute('viewBox', '0 0 24 24');
-  p.setAttribute('d', pfad);
-  s.append(p);
-  e.append(s);
-  return e;
-}
-
 // Eigene Rückfrage statt confirm(): Das Antippen zählt danach noch, um Obsidian zu öffnen
 export function frage(text, ja, nein = 'Abbrechen') {
   return new Promise((fertig) => {
@@ -89,6 +78,6 @@ const dunkel = matchMedia('(prefers-color-scheme: dark)');
 export function setzeDesign() {
   const wahl = zustand.daten?.einstellungen.design ?? 'auto';
   document.documentElement.dataset.design = wahl === 'auto' ? ((document.documentElement.dataset.theme ?? (dunkel.matches ? 'dark' : 'light')) === 'dark' ? 'dunkel' : 'hell') : wahl;
-  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.querySelector('.kopf')).backgroundColor;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
 }
 dunkel.addEventListener('change', setzeDesign);
