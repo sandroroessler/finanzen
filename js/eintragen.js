@@ -3,6 +3,7 @@ import { $, neu, zustand, aendere, heute } from './basis.js';
 import { franken, leseBetrag, rund, tagKurz } from './format.js';
 import { periodeVon, endeVon } from './rechnen.js';
 import { allePosten, eingabe, finde, neueBuchung, postenSymbol, zeigeBlatt } from './buch.js';
+import { scanKnoepfe } from './scanner.js';
 
 const schnelle = (nr) => (nr === 0 ? allePosten(0)[0].liste : allePosten(nr).flatMap((g) => g.liste.filter((p) => p.frei || zustand.daten.plan.gruppen.some((x) => x.posten.some((y) => y.id === p.id && y.regel.art === 'offen')))));
 
@@ -47,7 +48,7 @@ export function zeigeEintragen() {
     andere.value = da ? '' : posten;
     fehler.textContent = '';
   }
-  zeigeBlatt('Eintragen', neu('form', { novalidate: true, onsubmit: (e) => {
+  zeigeBlatt('Eintragen', scanKnoepfe(() => zeigeEintragen()), neu('form', { novalidate: true, onsubmit: (e) => {
     e.preventDefault();
     const wert = leseBetrag(betrag.value);
     if (!wert) { fehler.textContent = 'Gib einen Betrag ein, zum Beispiel 12.50.'; betrag.focus(); return; }

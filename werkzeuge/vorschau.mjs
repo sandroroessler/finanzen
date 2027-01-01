@@ -2,7 +2,7 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const ziel = process.argv[2];
 mkdirSync(ziel, { recursive: true });
-for (const d of ['css', 'js', 'fonts', 'data']) cpSync(d, `${ziel}/${d}`, { recursive: true });
+for (const d of ['css', 'js', 'fonts', 'data', 'lib']) cpSync(d, `${ziel}/${d}`, { recursive: true });
 writeFileSync(`${ziel}/index.html`, readFileSync('index.html', 'utf8')
   .replace('<html lang="de-CH">', '<html lang="de-CH" data-beispiel>')
   .replace(/.*(Die App lädt nur|Content-Security|rel="(manifest|apple-touch-icon|icon|preload)").*\n/g, '')
