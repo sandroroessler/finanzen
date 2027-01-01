@@ -1,12 +1,13 @@
 // Start der App und Wechsel zwischen den Seiten
 import { $, zustand, setze, melde, setzeDesign, imBeispiel } from './basis.js';
+import { rechne } from './rechnen.js';
 import { ANFANG } from './uebernahme.js';
 import { bereiteVor } from './obsidian.js';
 import { zeigeKasse } from './kasse.js';
 import { zeigeMonat, zeigeSchulden, zeigeSparen, zeigeJahr } from './seiten.js';
-import { zeigeEinstellungen, zeigeAnnahmen, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
+import { zeigeEinstellungen, zeigeAnnahmen, zeigeNotiz, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
 
-const SEITEN = { kasse: zeigeKasse, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen };
+const SEITEN = { kasse: zeigeKasse, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz };
 let vorher = null;
 
 function zeichne() {
@@ -15,7 +16,7 @@ function zeichne() {
   document.body.dataset.seite = seite;
   $('nav').hidden = !zustand.daten;
   for (const a of document.querySelectorAll('#nav a')) {
-    if (a.hash === `#/${seite}` || (seite === 'annahmen' && a.hash === '#/einstellungen')) a.setAttribute('aria-current', 'page');
+    if (a.hash === `#/${seite}` || (['annahmen', 'notiz'].includes(seite) && a.hash === '#/einstellungen')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   if (zustand.daten) SEITEN[seite](id); else zeigeWillkommen();
@@ -39,8 +40,21 @@ async function richteOfflineEin() {
   navigator.storage?.persist?.().catch(() => {});
 }
 
+async function ladeBeispiel() {
+  const [daten, mehr] = await Promise.all(['beispiel', 'beispiel-eintraege'].map(async (d) => (await fetch(`data/${d}.json`)).json()));
+  zustand.tag = mehr.tag;
+  const fuege = (monat, posten, betrag, datum, notiz = '') => daten.buchungen.push({ id: `bsp${daten.buchungen.length}`, monat, posten, betrag, datum, notiz });
+  for (const [nr, datum] of Object.entries(mehr.wieGeplant)) {
+    for (const p of Object.values(rechne(daten).monate[nr - 1].posten)) {
+      if (!p.frei && p.plan > 0 && !(Number(nr) === 2 && mehr.offen.includes(p.id))) fuege(Number(nr), p.id, p.plan, datum);
+    }
+  }
+  for (const x of mehr.eintraege) fuege(...x);
+  setze(daten);
+}
+
 async function start() {
-  if (imBeispiel) setze(await (await fetch('data/beispiel.json')).json());
+  if (imBeispiel) await ladeBeispiel();
   const nimmLink = () => {
     if (!location.hash.startsWith(ANFANG)) return null;
     const link = location.hash;
@@ -57,7 +71,7 @@ async function start() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('blatt').open && !['einstellungen'].includes(document.body.dataset.seite)) zeichne(); });
   $('blatt').addEventListener('click', (e) => { if (e.target === $('blatt')) $('blatt').close(); });
   if (link) await uebernimmLink(link);
-  if (zustand.daten) bereiteVor(zustand.daten);
-  richteOfflineEin();
+  if (zustand.daten && !imBeispiel) bereiteVor(zustand.daten);
+  if (!('beispiel' in document.documentElement.dataset)) richteOfflineEin();
 }
 start().catch((f) => { console.error(f); melde('Etwas ist schiefgelaufen. Öffne die App nochmals.'); });

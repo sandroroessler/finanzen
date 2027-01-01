@@ -1,1 +1,1 @@
-{ "name": "finanzen", "private": true, "type": "module", "scripts": { "test": "node --test tests/*.mjs" } }
+{ "name": "finanzen", "private": true, "type": "module", "scripts": { "vorschau": "node werkzeuge/vorschau.mjs", "test": "node --test tests/*.mjs" } }

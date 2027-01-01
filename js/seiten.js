@@ -1,5 +1,5 @@
 // Monat, Schulden, Sparen und Jahr
-import { $, neu, zustand, jetztNr } from './basis.js';
+import { $, neu, zustand, jetztNr, frage } from './basis.js';
 import { franken, tagKurz, rund, MONATE } from './format.js';
 import { endeVon } from './rechnen.js';
 import { gruppe, buch, zeile, postenZeile, wieGeplant, obsidianStreifen, monatName } from './buch.js';
@@ -25,7 +25,7 @@ export function zeigeMonat(id) {
       paar(['Einnahmen', franken(m.einnahmen.plan), m.einnahmen.ist !== null && `bisher ${franken(m.einnahmen.ist)}`], ['Ausgaben', franken(m.ausgaben.plan), m.ausgaben.ist !== null && `bisher ${franken(m.ausgaben.ist)}`])],
     [obsidianStreifen(), !begonnen && neu('p', { class: 'hinweis' }, `Der ${m.name} beginnt mit dem Lohn am ${zustand.daten.plan.lohntag}.`),
       m.gruppen.map((g) => gruppe(g.name, franken(g.plan), buch(...g.liste.map((p) => postenZeile(nr, p, g.ein))))),
-      begonnen && offen.length > 1 && neu('button', { class: 'knopf', onclick: () => { if (confirm(`${offen.length} offene Posten mit dem geplanten Betrag eintragen? Essen und Freizeit bleiben frei.`)) wieGeplant(nr, offen); } }, `Alle ${offen.length} offenen wie geplant eintragen`)]);
+      begonnen && offen.length > 1 && neu('button', { class: 'knopf', onclick: async () => { if (await frage(`${offen.length} offene Posten mit dem geplanten Betrag eintragen? Essen und Freizeit bleiben frei.`, 'Eintragen')) wieGeplant(nr, offen); } }, `Alle ${offen.length} offenen wie geplant eintragen`)]);
   }
   const an = wahl.querySelector('[aria-pressed="true"]');
   wahl.scrollLeft = an.offsetLeft - wahl.offsetLeft - 12;

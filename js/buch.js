@@ -1,5 +1,5 @@
 // Bausteine des Kassenbuchs und das Blatt zum Eintragen und Ändern
-import { $, neu, zeichen, zustand, aendere, heute, melde } from './basis.js';
+import { $, neu, zeichen, zustand, aendere, heute, melde, frage, imBeispiel } from './basis.js';
 import { franken, leseBetrag, tagKurz, MONATE } from './format.js';
 import { stand, sende } from './obsidian.js';
 import { periodeVon } from './rechnen.js';
@@ -18,6 +18,7 @@ export const neueBuchung = (monat, posten, betrag, datum = heute(), notiz = '') 
 
 // Sagt, ob der Stand in Obsidian ist, und lässt Offenes nachholen
 export function obsidianStreifen() {
+  if (imBeispiel) return neu('div', { class: 'streifen' }, neu('p', {}, 'Beispiel mit erfundenen Zahlen'), neu('a', { href: '#/notiz' }, 'Notiz ansehen'));
   const { obsidian } = zustand.daten.einstellungen;
   if (!obsidian?.verbunden) return neu('div', { class: 'streifen' }, neu('p', {}, 'Obsidian ist noch nicht verbunden.'), neu('a', { href: '#/einstellungen' }, 'Verbinden'));
   const { offen } = stand();
@@ -97,5 +98,5 @@ export function buchungsBlatt(b) {
       if (!finde(nr, b.posten)) { melde(`Diesen Posten gibt es am ${tagKurz(w.datum)} nicht.`); return; }
       if (aendere((d) => { Object.assign(d.buchungen.find((x) => x.id === b.id), w, { monat: nr }); }, 'Eintrag geändert')) schliesse();
     }),
-    neu('button', { class: 'knopf rot', onclick: () => { if (confirm(`${p.name}, ${franken(b.betrag)} löschen?`) && aendere((d) => { d.buchungen = d.buchungen.filter((x) => x.id !== b.id); }, 'Eintrag gelöscht')) schliesse(); } }, 'Eintrag löschen'));
+    neu('button', { class: 'knopf rot', onclick: async () => { if (await frage(`${p.name}, ${franken(b.betrag)} löschen?`, 'Löschen') && aendere((d) => { d.buchungen = d.buchungen.filter((x) => x.id !== b.id); }, 'Eintrag gelöscht')) schliesse(); } }, 'Eintrag löschen'));
 }

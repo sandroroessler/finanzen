@@ -6,13 +6,13 @@
 [data-seite="schulden"] { --farbe: #ab2430; }
 [data-seite="sparen"] { --farbe: #f3bd1d; --auf: #231b00; }
 [data-seite="jahr"] { --farbe: #57378a; }
-[data-seite="einstellungen"], [data-seite="annahmen"] { --farbe: #33403b; }
+[data-seite="einstellungen"], [data-seite="annahmen"], [data-seite="notiz"] { --farbe: #33403b; }
 :root[data-design="dunkel"] { --papier: #101513; --text: #eef3f0; --leise: #9eaba5; --linie: #2b3531; --fuell: #1d2522; --farbe: #0a5640; --fehler: #ff8f8f; color-scheme: dark; }
 [data-design="dunkel"] [data-seite="monat"] { --farbe: #1a4385; }
 [data-design="dunkel"] [data-seite="schulden"] { --farbe: #8d1f2a; }
 [data-design="dunkel"] [data-seite="sparen"] { --farbe: #d9a514; --auf: #1d1700; }
 [data-design="dunkel"] [data-seite="jahr"] { --farbe: #4b3077; }
-[data-design="dunkel"] :is([data-seite="einstellungen"], [data-seite="annahmen"]) { --farbe: #26302c; }
+[data-design="dunkel"] :is([data-seite="einstellungen"], [data-seite="annahmen"], [data-seite="notiz"]) { --farbe: #26302c; }
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -109,6 +109,16 @@ button.zeile:active, a.zeile:active { opacity: .6; }
 .punkte { padding: 0; list-style: none; }
 .punkte li { padding: 11px 0; border-bottom: 1px solid var(--linie); }
 
+/* Notiz wie in Obsidian */
+.notiz > * { margin-top: 14px; }
+.notiz h2 { margin-top: 30px; font-size: 1.25rem; }
+.notiz h3 { font-size: 1rem; }
+.notiz ul { padding-left: 1.2rem; }
+.quer { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { padding: 6px 8px; border: 1px solid var(--linie); text-align: right; white-space: nowrap; }
+:is(th, td):first-child { text-align: left; white-space: normal; min-width: 8rem; }
+
 /* Streifen für Obsidian */
 .streifen { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 10px 20px; background: var(--fuell); }
 .streifen button, .streifen a { flex: none; display: flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
@@ -135,6 +145,7 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .blatt-kopf button { min-height: 48px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .zwei > * { min-width: 0; }
+.frage { border-top-width: 6px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
 .meldung { position: fixed; z-index: 4; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); padding: 12px 18px; border-radius: 6px; background: var(--text); color: var(--papier); font-weight: 500; }
 .meldung:empty { display: none; }
 @media (min-width: 700px) { dialog { margin: auto; } .zahl, .zahl.lang { font-size: 6rem; } }

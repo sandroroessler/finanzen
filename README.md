@@ -5,6 +5,7 @@ Finanzplan als App fürs iPhone: Ausgaben eintragen, sehen was bis zum nächsten
 - **Keine privaten Daten in diesem Projekt.** Der Plan mit allen Posten und Beträgen ist Teil der Daten auf dem Gerät und kommt über einen persönlichen Link dorthin. `data/beispiel.json` ist erfunden und erscheint unter `?beispiel`.
 - **Rechnen:** `js/rechnen.js` leitet alles aus Plan und Buchungen ab. Die Regeln der Posten stehen in `planwert()`.
 - **Obsidian:** `js/obsidian.js` öffnet nach jedem Eintrag Obsidian, `js/notiz.js` schreibt die Notiz. Sie wird jedes Mal ganz ersetzt und enthält am Schluss einen Link zum Zurückholen.
+- **Vorschau:** `npm run vorschau <Ordner>` baut eine Fassung, die nur das Beispiel zeigt. Es spielt am 10. März, die Einträge stehen in `data/beispiel-eintraege.json`.
 - **Seiten:** `js/kasse.js`, `js/seiten.js`, `js/einstellungen.js`. Bausteine und Eingabeblatt in `js/buch.js`.
 - **Nach jeder Änderung:** in `sw.js` die Zahl bei `VERSION` erhöhen und `npm test` ausführen.
 - **Schrift:** [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License, siehe `fonts/archivo-LICENSE.txt`.

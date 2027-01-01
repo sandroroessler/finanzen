@@ -1,8 +1,8 @@
 // Legt alle Dateien auf dem Gerät ab, damit die App ohne Internet läuft.
 // Bei jeder Änderung die Nummer erhöhen, sonst bleibt die alte Fassung aktiv.
-const VERSION = 1;
+const VERSION = 2;
 const VORRAT = `finanzen-v${VERSION}`;
-const DATEIEN = ['./', './index.html', './manifest.webmanifest', './css/style.css', './fonts/archivo.woff2', './data/beispiel.json',
+const DATEIEN = ['./', './index.html', './manifest.webmanifest', './css/style.css', './fonts/archivo.woff2', './data/beispiel.json', './data/beispiel-eintraege.json',
   './js/app.js', './js/basis.js', './js/buch.js', './js/einstellungen.js', './js/format.js', './js/kasse.js', './js/notiz.js', './js/obsidian.js', './js/rechnen.js', './js/seiten.js', './js/speicher.js', './js/uebernahme.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 

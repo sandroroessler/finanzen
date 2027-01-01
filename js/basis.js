@@ -5,9 +5,10 @@ import { alsTag } from './format.js';
 import { merkeAenderung, sende } from './obsidian.js';
 
 export const $ = (id) => document.getElementById(id);
-export const imBeispiel = new URLSearchParams(location.search).has('beispiel');
+export const imBeispiel = new URLSearchParams(location.search).has('beispiel') || 'beispiel' in document.documentElement.dataset;
 export const zustand = { daten: null, sicht: null };
-export const heute = () => alsTag();
+// Das Beispiel spielt an einem festen Tag, damit schon Einträge da sind
+export const heute = () => zustand.tag ?? alsTag();
 export const jetztNr = () => periodeVon(heute(), zustand.daten.plan);
 
 export function setze(daten) {
@@ -37,6 +38,18 @@ export function zeichen(pfad) {
   s.append(p);
   e.append(s);
   return e;
+}
+
+// Eigene Rückfrage statt confirm(): Das Antippen zählt danach noch, um Obsidian zu öffnen
+export function frage(text, ja, nein = 'Abbrechen') {
+  return new Promise((fertig) => {
+    let antwort = false;
+    const d = neu('dialog', { class: 'frage', 'aria-label': text, onclose: () => { d.remove(); fertig(antwort); } },
+      neu('p', {}, text),
+      neu('div', { class: 'zwei' }, neu('button', { class: 'knopf', onclick: () => d.close() }, nein), neu('button', { class: 'knopf voll', onclick: () => { antwort = true; d.close(); } }, ja)));
+    document.body.append(d);
+    d.showModal();
+  });
 }
 
 let uhr;
@@ -75,7 +88,7 @@ export function stelleEin(aenderung) {
 const dunkel = matchMedia('(prefers-color-scheme: dark)');
 export function setzeDesign() {
   const wahl = zustand.daten?.einstellungen.design ?? 'auto';
-  document.documentElement.dataset.design = wahl === 'auto' ? (dunkel.matches ? 'dunkel' : 'hell') : wahl;
+  document.documentElement.dataset.design = wahl === 'auto' ? ((document.documentElement.dataset.theme ?? (dunkel.matches ? 'dark' : 'light')) === 'dark' ? 'dunkel' : 'hell') : wahl;
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.querySelector('.kopf')).backgroundColor;
 }
 dunkel.addEventListener('change', setzeDesign);
