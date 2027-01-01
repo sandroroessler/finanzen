@@ -35,7 +35,7 @@ async function richteOfflineEin() {
     if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => melde('Neue Fassung geladen. Sie erscheint beim nächsten Öffnen.'), { once: true });
     const r = await navigator.serviceWorker.register('sw.js');
     document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
-    await navigator.serviceWorker.ready;
+    (await navigator.serviceWorker.ready).active?.postMessage('leser');
     const fassung = Math.max(...(await caches.keys()).map((k) => Number(k.match(/^finanzen-v(\d+)$/)?.[1] ?? 0)));
     sage(`Läuft auch ohne Internet. Fassung ${fassung}.`);
   } catch { sage('Der Offline-Betrieb liess sich nicht einrichten. Öffne die App nochmals mit Internet.'); }

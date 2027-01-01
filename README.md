@@ -7,6 +7,7 @@ Finanzplan als App fürs iPhone: Ausgaben eintragen, sehen was bis zum nächsten
 - **Obsidian:** `js/obsidian.js` öffnet nach jedem Eintrag Obsidian, `js/notiz.js` schreibt die Notiz. Sie wird jedes Mal ganz ersetzt und enthält am Schluss einen Link zum Zurückholen.
 - **Vorschau:** `npm run vorschau <Ordner>` baut eine Fassung, die nur das Beispiel zeigt. Es spielt am 10. März, die Einträge stehen in `data/beispiel-eintraege.json`.
 - **Seiten:** `js/start.js` (Übersicht), `js/eintragen.js` (das Plus), `js/seiten.js`, `js/einstellungen.js`. Bausteine und Eingabeblatt in `js/buch.js`.
+- **Quittungen:** `js/scanner.js` liest ein Foto mit [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0 (Apache 2.0, `lib/`) auf dem Gerät. `js/quittung.js` findet Laden, Datum, Total und Artikel und ordnet sie über Wortlisten zu. Was der Nutzer umstellt, merkt sich die App. Das Foto wird nicht gespeichert.
 - **Nach jeder Änderung:** in `sw.js` die Zahl bei `VERSION` erhöhen und `npm test` ausführen.
 - **Aussehen:** Kacheln in `css/style.css`. Blau ist die App, Koralle sind Schulden, Grün ist Gespartes. Ein Posten kann im Plan mit `symbol` ein Symbol aus `js/symbole.js` bekommen.
 - **Schrift und Symbole:** [Figtree](https://github.com/erikdkennedy/figtree) (SIL Open Font License) und [Lucide](https://lucide.dev) (ISC), Lizenzen in `fonts/` und `js/`.

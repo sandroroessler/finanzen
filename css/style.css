@@ -144,6 +144,18 @@ dialog::backdrop { background: rgb(12 15 36 / .5); }
 .umschalter button { min-height: 42px; border-radius: 21px; font-weight: 650; }
 .umschalter [aria-pressed="true"] { background: var(--kachel); box-shadow: 0 2px 8px rgb(42 53 112 / .14); }
 [data-design="dunkel"] .umschalter [aria-pressed="true"] { background: var(--fuell); }
+.scannen { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-top: 12px; }
+.scannen .knopf { margin: 0; gap: 10px; }
+.scannen .rund { width: 54px; height: 54px; background: var(--fuell); box-shadow: none; }
+.aufklappen { margin-top: 10px; }
+summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 10px; height: 10px; margin-right: 6px; border: solid var(--leise); border-width: 0 2.500px 2.500px 0; transform: translateY(-3px) rotate(45deg); }
+[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
+.artikel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 11rem); gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--linie); }
+.artikel .text { overflow-wrap: anywhere; font-weight: 600; }
+.artikel small { display: block; font-weight: 400; }
+.artikel select { min-height: 46px; padding: 0 10px; text-overflow: ellipsis; }
 .wofuer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .wofuer button { display: grid; justify-items: center; align-content: start; gap: 7px; min-height: 98px; padding: 12px 4px 9px; border: 2px solid transparent; border-radius: 18px; background: var(--grund); font-size: .86rem; line-height: 1.2; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
 .wofuer [aria-pressed="true"] { border-color: var(--blau); }
