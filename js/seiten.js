@@ -4,6 +4,8 @@ import { franken, tagKurz, rund, MONATE } from './format.js';
 import { endeVon } from './rechnen.js';
 import { balken, buch, gruppe, kopf, monatName, obsidianStreifen, postenSymbol, postenZeile, wieGeplant, zeile } from './buch.js';
 import { symbol } from './symbole.js';
+import { verlauf } from './kredit.js';
+import { wannFertig, zeigeBaustein } from './baukasten.js';
 
 const fuelle = (...inhalt) => $('inhalt').replaceChildren(...inhalt.flat().filter(Boolean));
 const ende = (nr) => tagKurz(endeVon(nr, zustand.daten.plan).toISOString().slice(0, 10));
@@ -55,22 +57,40 @@ function ring(anteil) {
   return s;
 }
 
+// Schulden und Sparen sind eine Seite mit Umschalter
+function kontenKopf(welche) {
+  kopf('Konten');
+  return neu('div', { class: 'umschalter gross', role: 'group', 'aria-label': 'Ansicht' }, [['schulden', 'Schulden'], ['sparen', 'Sparen']].map(([ziel, name]) => neu('button', { 'aria-pressed': String(ziel === welche), onclick: () => location.replace(`#/${ziel}`) }, name)));
+}
+const leer = (text) => neu('section', { class: 'kachel' }, neu('p', {}, text), neu('a', { class: 'knopf', href: '#/bausteine' }, 'Zu den Bausteinen'));
+
 export function zeigeSchulden(id) {
   const nr = wahlNr(id);
   const { monate } = zustand.sicht;
   const j = monate[Math.max(1, jetztNr()) - 1];
   const m = monate[nr - 1];
-  const start = monate[0].schuld.anfang;
+  const start = zustand.sicht.schuldStart;
+  const { plan } = zustand.daten;
+  const wert = (x) => plan.annahmen.find((a) => a.id === x)?.wert ?? 0;
   const weg = Math.max(0, 1 - j.schuld.jetzt / (start || 1));
-  const wann = (i) => { const k = monate.findIndex((x) => x.schulden[i].ende === 0); return k < 0 ? `Ende Jahr noch ${franken(monate[11].schulden[i].ende)}` : j.schulden[i].jetzt === 0 ? 'Bezahlt' : `Im ${MONATE[k]} bezahlt`; };
-  kopf('Schulden', 'Ohne Steuern, die stehen unten.');
-  fuelle(neu('section', { class: 'kachel ring' }, neu('div', {}, ring(weg), neu('p', {}, neu('strong', {}, franken(j.schuld.jetzt, 0)), neu('small', {}, 'noch offen'))), neu('span', {}, `${Math.round(weg * 100)} % geschafft. Ende Jahr noch `, neu('b', {}, franken(monate[11].schuld.ende)))),
+  const wann = (i) => {
+    const s = plan.schulden[i];
+    const k = monate.findIndex((x) => x.nr >= (s.ab ?? 1) && x.schulden[i].ende === 0);
+    if (k >= 0) return j.schulden[i].jetzt === 0 && k < j.nr ? 'Bezahlt' : `Im ${MONATE[k]} bezahlt`;
+    // Läuft über das Jahr hinaus: mit der heutigen Rate weiterrechnen
+    const p = plan.gruppen.flatMap((g) => g.posten).find((x) => x.id === s.posten);
+    const v = verlauf(monate[11].schulden[i].ende, wert(s.zins), wert(p.regel.annahme));
+    return v ? `Fertig im ${wannFertig(v.monate, 13)}` : `Ende Jahr noch ${franken(monate[11].schulden[i].ende)}`;
+  };
+  const schalter = kontenKopf('schulden');
+  if (!plan.schulden.length && !plan.steuern.length) { fuelle(schalter, leer('Keine Schulden erfasst. Kredite, Karten und Raten fügst du als Baustein hinzu.')); return; }
+  fuelle(schalter, neu('section', { class: 'kachel ring' }, neu('div', {}, ring(weg), neu('p', {}, neu('strong', {}, franken(j.schuld.jetzt, 0)), neu('small', {}, 'noch offen'))), neu('span', {}, `${Math.round(weg * 100)} % geschafft. Ende Jahr noch `, neu('b', {}, franken(monate[11].schuld.ende)))),
     obsidianStreifen(),
-    j.schulden.map((s, i) => { const a = monate[0].schulden[i].anfang; return neu('section', { class: 'kachel schuldkarte' }, neu('div', { class: 'zeile' }, postenSymbol(zustand.daten.plan.schulden[i].posten), neu('span', { class: 'text' }, s.name, neu('small', {}, wann(i))), neu('strong', { class: 'wert' }, franken(s.jetzt))), balken(a ? 1 - s.jetzt / a : 1, 'schuldfarbe')); }),
+    j.schulden.map((s, i) => { const a = s.start; const post = plan.schulden[i].posten; return neu('button', { class: 'kachel schuldkarte', onclick: () => zeigeBaustein(post) }, neu('span', { class: 'zeile' }, postenSymbol(post), neu('span', { class: 'text' }, s.name, neu('small', {}, wann(i))), neu('strong', { class: 'wert' }, franken(s.jetzt))), balken(a ? 1 - s.jetzt / a : 1, 'schuldfarbe')); }),
     neu('section', { class: 'gruppe' }, neu('div', { class: 'titel' }, neu('h2', {}, `Ende ${m.name}`), neu('span', {}, franken(m.schuld.ende))), saeulen((x) => x.schuld.ende, nr, (n) => location.replace(`#/schulden/${n}`), 'Schulden am Monatsende', 'schuldfarbe'),
       buch(...m.schulden.map((s) => zeile(s.name, s.anfang === 0 ? 'bezahlt' : `Zins ${franken(s.zins)}, bezahlt ${franken(s.bezahlt)}`, franken(s.ende))), zeile('Karten zusammen', null, franken(m.kartenEnde)), zeile('Zins in diesem Monat', null, franken(m.schuld.zins)))),
-    gruppe('Steuern', null, buch(...m.steuern.map((s, i) => zeile(s.name, `Ende ${m.name}${s.bezahlt ? `, im Monat ${franken(s.bezahlt)}` : ''}`, franken(s.ende), null, null, postenSymbol(zustand.daten.plan.steuern[i].posten))))),
-    neu('p', { class: 'hinweis' }, 'Was du bei einer Rate einträgst, ersetzt den Plan. Die Monate danach rechnen sich neu.'));
+    m.steuern.length > 0 && gruppe('Steuern', null, buch(...m.steuern.map((s, i) => zeile(s.name, `Ende ${m.name}${s.bezahlt ? `, im Monat ${franken(s.bezahlt)}` : ''}`, franken(s.ende), null, null, postenSymbol(zustand.daten.plan.steuern[i].posten))))),
+    neu('p', { class: 'hinweis' }, 'Tippe auf eine Schuld, um Rate, Zins oder Betrag zu ändern. Was du bei einer Rate einträgst, ersetzt den Plan. Die Monate danach rechnen sich neu.'));
 }
 
 export function zeigeSparen(id) {
@@ -80,9 +100,10 @@ export function zeigeSparen(id) {
   const summe = (m, f) => rund(m.konten.reduce((a, k) => a + k[f], 0));
   const j = monate[Math.max(1, jetztNr()) - 1];
   const m = monate[nr - 1];
-  kopf('Sparen', 'Alles, was auf die Seite gelegt ist.');
-  fuelle(held('Heute auf den Sparkonten', summe(j, 'jetzt'), `Ende Jahr laut Plan ${franken(summe(monate[11], 'ende'))}`, 'gespart'), obsidianStreifen(),
-    gruppe('Konten heute', null, buch(...j.konten.map((k, i) => zeile(k.name, plan.konten[i].start && plan.annahmen.find((a) => a.id === plan.konten[i].start)?.hinweis, franken(k.jetzt), null, null, postenSymbol(plan.konten[i].ein.posten))))),
+  const schalter = kontenKopf('sparen');
+  if (!plan.konten.length) { fuelle(schalter, leer('Noch keine Sparkonten. Sparziele fügst du als Baustein hinzu.')); return; }
+  fuelle(schalter, held('Heute auf den Sparkonten', summe(j, 'jetzt'), `Ende Jahr laut Plan ${franken(summe(monate[11], 'ende'))}`, 'gespart'), obsidianStreifen(),
+    gruppe('Konten heute', null, buch(...j.konten.map((k, i) => { const { start, ziel, ein } = plan.konten[i]; const z = zeile(k.name, ziel ? `Ziel ${franken(ziel)}` : start && plan.annahmen.find((a) => a.id === start)?.hinweis, franken(k.jetzt), ziel && `${Math.min(100, Math.round((k.jetzt / ziel) * 100))} %`, () => zeigeBaustein(ein.posten), postenSymbol(ein.posten)); return z; }))),
     neu('section', { class: 'gruppe' }, neu('div', { class: 'titel' }, neu('h2', {}, `Ende ${m.name}`), neu('span', {}, franken(summe(m, 'ende')))), saeulen((x) => summe(x, 'ende'), nr, (n) => location.replace(`#/sparen/${n}`), 'Sparkonten am Monatsende', 'sparfarbe'),
       buch(...m.konten.map((k) => zeile(k.name, [k.ein && `${franken(k.ein)} eingezahlt`, k.aus && `${franken(k.aus)} für Rechnungen`].filter(Boolean).join(', ') || 'keine Bewegung', franken(k.ende))))),
     neu('p', { class: 'hinweis' }, `Dazu kommt, was Ende Monat übrig bleibt. ${m.rest.notiz ? `Für den ${m.name} gilt: ${m.rest.notiz}.` : ''}`));

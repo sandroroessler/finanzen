@@ -6,13 +6,15 @@ import { periodeVon } from './rechnen.js';
 import { symbol } from './symbole.js';
 
 // Ein Posten kann im Plan ein eigenes Symbol haben. Sonst entscheidet, wie er gerechnet wird.
-const TON = { korb: '#e08a00', spass: '#e0457b', karte: '#f0603f', amt: '#5566d8', blitz: '#e0a800', haus: '#2a8fd0', schild: '#12a67c', handy: '#8a5ad6', rechnung: '#6a7394', lohn: '#12a67c', rad: '#12a0b0', schirm: '#2a8fd0', tv: '#8a5ad6', musik: '#c04ac0', wifi: '#2a8fd0', sparen: '#12a67c' };
+const TON = { korb: '#e08a00', spass: '#e0457b', karte: '#f0603f', amt: '#5566d8', blitz: '#e0a800', haus: '#2a8fd0', schild: '#12a67c', handy: '#8a5ad6', rechnung: '#6a7394', lohn: '#12a67c', rad: '#12a0b0', schirm: '#2a8fd0', tv: '#8a5ad6', musik: '#c04ac0', wifi: '#2a8fd0', sparen: '#12a67c',
+  auto: '#4a7bd8', tanken: '#d9622b', parkplatz: '#4a7bd8', zug: '#c9353f', motorrad: '#6a7394', strom: '#e0a800', sofa: '#a8733a', arzt: '#12a0b0', pille: '#e0457b', waage: '#6a7394', herz: '#e0457b', kind: '#e08a00', tier: '#a8733a', geschenk: '#c04ac0', flug: '#2a8fd0', kleid: '#8a5ad6', schere: '#e0457b', besteck: '#d9622b', hantel: '#12a67c', zeitung: '#6a7394', spiel: '#8a5ad6', fenster: '#4a7bd8', hand: '#e0457b', koffer: '#12a67c', stern: '#e0a800', muenzen: '#12a67c', schluessel: '#6a7394', schule: '#5566d8', kaffee: '#a8733a', werkzeug: '#6a7394', wachstum: '#12a67c', ziel: '#e0457b', gebaeude: '#12a67c', leute: '#12a67c', flamme: '#d9622b', einkauf: '#f0603f', stift: '#5566d8' };
 const NACH_ART = { rate: 'karte', stufe: 'karte', steuer: 'amt', ueberschuss: 'sparen', reserve: 'schirm', offen: 'blitz' };
-export function postenSymbol(id) {
+export const postenSymbol = (id) => zeichne(symbolVon(id));
+export function symbolVon(id) {
   const { plan } = zustand.daten;
   const g = plan.gruppen.find((x) => x.posten.some((p) => p.id === id));
   const p = g?.posten.find((x) => x.id === id) ?? plan.uebergang.posten.find((x) => x.id === id);
-  return zeichne(p?.symbol ?? (g?.art === 'ein' ? 'lohn' : p?.frei ? 'korb' : NACH_ART[p?.regel?.art] ?? 'rechnung'));
+  return p?.symbol ?? (g?.art === 'ein' ? 'lohn' : p?.frei ? 'korb' : NACH_ART[p?.regel?.art] ?? 'rechnung');
 }
 export function zeichne(name) {
   const e = neu('span', { class: 'symbol', 'aria-hidden': 'true' }, symbol(name));
@@ -34,6 +36,8 @@ export const zeile = (name, klein, wert, wertKlein, ziel, bild) => neu('li', {},
 export const buch = (...zeilen) => neu('ul', { class: 'buch' }, zeilen);
 
 export const allePosten = (nr) => (nr === 0 ? [{ name: zustand.daten.plan.uebergang.titel, liste: zustand.sicht.uebergang.liste }] : zustand.sicht.monate[nr - 1].gruppen);
+// Zum Eintragen ohne entfernte Bausteine
+export const waehlbar = (nr) => allePosten(nr).map((g) => ({ ...g, liste: g.liste.filter((p) => !p.weg) })).filter((g) => g.liste.length);
 export const finde = (nr, id) => { for (const g of allePosten(nr)) { const p = g.liste.find((x) => x.id === id); if (p) return { ...p, ein: Boolean(g.ein) }; } return null; };
 export const monatName = (nr) => (nr === 0 ? zustand.daten.plan.uebergang.titel : MONATE[nr - 1]);
 
@@ -110,6 +114,7 @@ export function postenBlatt(nr, id) {
     p.notiz && neu('p', { class: 'hinweis' }, p.notiz),
     eintraege.length > 0 && gruppe('Einträge', null, buch(...eintraege.map((b) => buchungsZeile(b, false)))),
     p.ist === null && p.plan > 0 && !p.frei && neu('button', { class: 'knopf', onclick: () => { if (wieGeplant(nr, [p])) schliesse(); } }, `Wie geplant: ${franken(p.plan)}`),
+    nr > 0 && !p.weg && neu('a', { class: 'textlink', href: '#/bausteine', onclick: (e) => { e.preventDefault(); document.dispatchEvent(new CustomEvent('baustein', { detail: id })); } }, 'Baustein ändern'),
     formular({}, 'Eintragen', (w) => { if (aendere((d) => { d.buchungen.push(neueBuchung(nr, id, w.betrag, w.datum, w.notiz)); }, `${franken(w.betrag)} eingetragen`)) schliesse(); }));
 }
 

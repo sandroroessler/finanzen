@@ -15,7 +15,7 @@ export function zeigeStart() {
   const [geplant, weg] = [summe(frei, 'plan'), summe(frei, 'ist')];
   const rest = rund(geplant - weg);
   const tage = tageBis(heute(), nr, plan);
-  const schuldStart = monate[0].schuld.anfang;
+  const { schuldStart } = zustand.sicht;
   const gespart = summe(m.konten, 'jetzt');
   const ziel = summe(monate[11].konten, 'ende');
   const offen = allePosten(nr).flatMap((g) => g.liste.filter((p) => !g.ein && !p.frei && p.plan > 0 && p.ist === null));

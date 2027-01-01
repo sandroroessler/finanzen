@@ -66,3 +66,8 @@ test('Schräge Zeilen finden zusammen', () => {
   assert.equal(setzeZeilen(b), 'Spaghetti 2 3.20\nTomaten 1 2.95');
   assert.equal(setzeZeilen(null), '');
 });
+test('Genauere Bausteine gehen vor', () => {
+  const mehr = [...liste, { id: 'kl', name: 'Kleidung' }, { id: 're', name: 'Restaurant' }, { id: 'av', name: 'Kinderzulagen' }];
+  assert.deepEqual(summen(ordneZu(leseQuittung('Migros\nT-Shirt weiss 12.00\nWindeln 9.00\nTotal 21.00', H), mehr)), [{ posten: 'kl', betrag: 12 }, { posten: 'essen', betrag: 9 }]);
+  assert.deepEqual(summen(ordneZu(leseQuittung('Restaurant Krone\nPizza 20.00\nTotal 20.00', H), mehr)).map((x) => x.posten), ['re']);
+});

@@ -5,6 +5,7 @@ import { pruefe, speichern, SCHLUESSEL } from './speicher.js';
 import { entpacke } from './uebernahme.js';
 import { bereinigePfad, notizName, notizText } from './notiz.js';
 import { sende, stand, zurueck, merkeAenderung } from './obsidian.js';
+import { zeigeNeuerPlan } from './baukasten.js';
 import { gruppe, buch, zeile, zeigeBlatt, eingabe, kopf } from './buch.js';
 
 const roh = (id, rest = {}) => neu('input', { id, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', ...rest });
@@ -47,7 +48,7 @@ const dateiWahl = () => {
 
 export function zeigeWillkommen() {
   $('feld').replaceChildren(neu('h1', {}, 'Finanzen'), neu('p', {}, 'Noch kein Plan auf diesem Gerät.'));
-  $('inhalt').replaceChildren(neu('div', { class: 'kachel' }, neu('p', {}, 'Füge deinen persönlichen Link ein. Der Plan bleibt auf diesem Gerät.'), linkFormular(), dateiWahl(), neu('a', { class: 'knopf', href: './?beispiel' }, 'Beispiel mit erfundenen Zahlen')));
+  $('inhalt').replaceChildren(neu('div', { class: 'kachel' }, neu('p', {}, 'Stell dir deinen Finanzplan aus Bausteinen zusammen. Er bleibt auf diesem Gerät.'), neu('button', { class: 'knopf voll', onclick: zeigeNeuerPlan }, 'Selbst zusammenstellen')), neu('div', { class: 'kachel' }, neu('p', {}, 'Hast du schon einen Plan? Dann hol ihn mit deinem Link oder aus einer Datei.'), linkFormular(), dateiWahl(), neu('a', { class: 'knopf', href: './?beispiel' }, 'Beispiel mit erfundenen Zahlen')));
 }
 
 // ---------- Einstellungen
@@ -105,7 +106,7 @@ export function zeigeEinstellungen() {
 // ---------- Annahmen
 
 const zeigeWert = (a) => (a.art === 'prozent' ? `${franken(a.wert * 100)} %` : franken(a.wert));
-function annahmeBlatt(a) {
+export function annahmeBlatt(a) {
   const prozent = a.art === 'prozent';
   const feld = neu('input', { id: 'wert', inputmode: 'decimal', autocomplete: 'off', value: prozent ? franken(a.wert * 100) : franken(a.wert) });
   const fehler = neu('p', { class: 'fehler', role: 'alert' });

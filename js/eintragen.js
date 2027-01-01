@@ -1,14 +1,17 @@
 // Das Plus: Betrag, wofür, fertig. Der Rest sinkt schon beim Tippen.
-import { $, neu, zustand, aendere, heute } from './basis.js';
+import { $, neu, zustand, aendere, heute, melde } from './basis.js';
 import { franken, leseBetrag, rund, tagKurz } from './format.js';
 import { periodeVon, endeVon } from './rechnen.js';
-import { allePosten, eingabe, finde, neueBuchung, postenSymbol, zeigeBlatt } from './buch.js';
+import { waehlbar, eingabe, finde, neueBuchung, postenSymbol, zeigeBlatt } from './buch.js';
 import { scanKnoepfe } from './scanner.js';
 
-const schnelle = (nr) => (nr === 0 ? allePosten(0)[0].liste : allePosten(nr).flatMap((g) => g.liste.filter((p) => p.frei || zustand.daten.plan.gruppen.some((x) => x.posten.some((y) => y.id === p.id && y.regel.art === 'offen')))));
+const schnelle = (nr) => (nr === 0 ? waehlbar(0)[0].liste : waehlbar(nr).flatMap((g) => g.liste.filter((p) => p.frei || zustand.daten.plan.gruppen.some((x) => x.posten.some((y) => y.id === p.id && y.regel.art === 'offen')))));
 
 export function zeigeEintragen() {
+  if (!waehlbar(periodeVon(heute(), zustand.daten.plan)).length) { melde('Füge zuerst Bausteine hinzu.'); location.hash = '#/bausteine'; return; }
   const { plan } = zustand.daten;
+  const oft = new Map();
+  for (const b of zustand.daten.buchungen) oft.set(b.posten, (oft.get(b.posten) ?? 0) + 1);
   let posten = null;
   let zurueck = false;
   let nr;
@@ -24,10 +27,11 @@ export function zeigeEintragen() {
 
   function baue() {
     nr = periodeVon(datum.value || heute(), plan);
-    const kurz = schnelle(nr);
-    if (!finde(nr, posten)) posten = kurz[0]?.id ?? allePosten(nr)[0].liste[0].id;
+    if (!waehlbar(nr).length) { datum.value = heute(); baue(); return; }
+    const kurz = schnelle(nr).sort((a, b) => (oft.get(b.id) ?? 0) - (oft.get(a.id) ?? 0)).slice(0, 6);
+    if (!finde(nr, posten)) posten = kurz[0]?.id ?? waehlbar(nr)[0].liste[0].id;
     wofuer.replaceChildren(...kurz.map((p) => neu('button', { 'data-id': p.id, onclick: () => { posten = p.id; male(); } }, postenSymbol(p.id), p.name)));
-    andere.replaceChildren(neu('option', { value: '' }, 'Anderen Posten wählen'), ...allePosten(nr).map((g) => [g, g.liste.filter((p) => !kurz.some((k) => k.id === p.id))]).filter(([, l]) => l.length).map(([g, l]) => neu('optgroup', { label: g.name }, l.map((p) => neu('option', { value: p.id }, p.name)))));
+    andere.replaceChildren(neu('option', { value: '' }, 'Anderen Posten wählen'), ...waehlbar(nr).map((g) => [g, g.liste.filter((p) => !kurz.some((k) => k.id === p.id))]).filter(([, l]) => l.length).map(([g, l]) => neu('optgroup', { label: g.name }, l.map((p) => neu('option', { value: p.id }, p.name)))));
     andere.parentElement.hidden = nr === 0;
     male();
   }
