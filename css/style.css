@@ -190,7 +190,9 @@ summary::after { content: ""; width: 10px; height: 10px; margin-right: 6px; bord
 .notiz > :first-child { margin-top: 0; }
 .notiz h2 { margin-top: 28px; }
 .notiz h3 { font-size: 1rem; }
-.notiz ul { padding-left: 1.2rem; }
+.notiz ul, .notiz ol { padding-left: 1.3rem; }
+.notiz li + li { margin-top: 5px; }
+.notiz a { color: var(--blau-text); font-weight: 650; overflow-wrap: anywhere; }
 .quer { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .88rem; }
 th, td { padding: 7px 8px; border-bottom: 1px solid var(--linie); text-align: right; white-space: nowrap; }

@@ -4,7 +4,8 @@ import { franken, leseBetrag, tagKurz, alsTag, uhrzeit } from './format.js';
 import { pruefe, speichern, SCHLUESSEL } from './speicher.js';
 import { entpacke } from './uebernahme.js';
 import { bereinigePfad, notizName, notizText } from './notiz.js';
-import { sende, stand, zurueck, merkeAenderung } from './obsidian.js';
+import { sende, sendeInfos, stand, zurueck, merkeAenderung } from './obsidian.js';
+import { INFOS, INFO_NAME } from './infos.js';
 import { zeigeNeuerPlan } from './baukasten.js';
 import { gruppe, buch, zeile, zeigeBlatt, eingabe, kopf } from './buch.js';
 
@@ -48,7 +49,7 @@ const dateiWahl = () => {
 
 export function zeigeWillkommen() {
   $('feld').replaceChildren(neu('h1', {}, 'Flinis'), neu('p', {}, 'Noch kein Plan auf diesem Gerät.'));
-  $('inhalt').replaceChildren(neu('div', { class: 'kachel' }, neu('p', {}, 'Stell dir deinen Finanzplan aus Bausteinen zusammen. Er bleibt auf diesem Gerät.'), neu('button', { class: 'knopf voll', onclick: zeigeNeuerPlan }, 'Selbst zusammenstellen')), neu('div', { class: 'kachel' }, neu('p', {}, 'Hast du schon einen Plan? Dann hol ihn mit deinem Link oder aus einer Datei.'), linkFormular(), dateiWahl(), neu('a', { class: 'knopf', href: './?beispiel' }, 'Beispiel mit erfundenen Zahlen')));
+  $('inhalt').replaceChildren(neu('div', { class: 'kachel' }, neu('p', {}, 'Stell dir deinen Finanzplan aus Bausteinen zusammen. Er bleibt auf diesem Gerät.'), neu('button', { class: 'knopf voll', onclick: zeigeNeuerPlan }, 'Selbst zusammenstellen')), neu('div', { class: 'kachel' }, neu('p', {}, 'Hast du schon einen Plan? Dann hol ihn mit deinem Link oder aus einer Datei.'), linkFormular(), dateiWahl(), neu('a', { class: 'knopf', href: './?beispiel' }, 'Beispiel mit erfundenen Zahlen'), neu('a', { class: 'knopf', href: '#/infos' }, 'Infos und Anleitung')));
 }
 
 // ---------- Einstellungen
@@ -67,7 +68,7 @@ export async function gibDatei(datei) {
 function obsidianFormular() {
   const o = zustand.daten.einstellungen.obsidian ?? {};
   const vault = roh('vault', { value: o.vault ?? '' });
-  const ordner = roh('ordner', { value: o.ordner ?? 'Finanzen' });
+  const ordner = roh('ordner', { value: o.ordner ?? 'Flinis' });
   const fehler = neu('p', { class: 'fehler', role: 'alert' });
   const { zeit, offen } = stand();
   const wann = zeit && new Date(zeit);
@@ -99,7 +100,7 @@ export function zeigeEinstellungen() {
   $('inhalt').replaceChildren(...[imBeispiel ? gruppe('Obsidian', null, neu('p', { class: 'hinweis' }, 'In der richtigen App verbindest du hier deinen Vault. Danach öffnet jeder Eintrag kurz Obsidian und schreibt die Notiz neu. Im Beispiel ist das ausgeschaltet.')) : obsidianFormular(),
     gruppe('Plan', null, buch(zeile('Annahmen', 'Lohn, Raten, Zinsen und Startwerte', 'Ändern', null, () => { location.hash = '#/annahmen'; }))),
     gruppe('Aussehen', null, eingabe('Hell oder dunkel', design)),
-    gruppe('Notiz', null, buch(zeile('So sieht die Notiz in Obsidian aus', null, 'Ansehen', null, () => { location.hash = '#/notiz'; }))),
+    gruppe('Notizen', null, buch(zeile('So sieht die Notiz in Obsidian aus', null, 'Ansehen', null, () => { location.hash = '#/notiz'; }), zeile('Infos und Anleitung', 'Auch für deinen Ordner in Obsidian', 'Ansehen', null, () => { location.hash = '#/infos'; }))),
     !imBeispiel && gruppe('Sichern und zurückholen', null, neu('button', { class: 'knopf', onclick: sichereDatei }, 'Als Datei sichern'), dateiWahl(), linkFormular()),
     neu('p', { class: 'hinweis', id: 'offline' }, zustand.offline ?? '')].filter(Boolean));
 }
@@ -123,22 +124,37 @@ export function zeigeAnnahmen() {
   $('inhalt').replaceChildren(neu('div', { class: 'gruppe' }, buch(...zustand.daten.plan.annahmen.map((a) => zeile(a.name, a.hinweis, zeigeWert(a), null, () => annahmeBlatt(a))))));
 }
 
-// ---------- Die Notiz, wie sie in Obsidian steht. Versteht nur, was notiz.js schreibt.
+// ---------- Notizen als Seite. Versteht nur, was notiz.js und infos.js schreiben.
 
-const fett = (text) => text.split('**').map((t, i) => (i % 2 ? neu('b', {}, t) : t));
-export function zeigeNotiz() {
-  kopf(notizName(zustand.daten), 'So steht die Notiz in Obsidian. Jeder Eintrag schreibt sie neu.', '#/einstellungen', 'Einstellungen');
-  const text = notizText(zustand.daten, '(hier steht der Link zum Zurückholen)', zustand.tag ? new Date(`${zustand.tag}T12:00`) : new Date()).split('---\n').slice(2).join('---\n');
-  $('inhalt').replaceChildren(neu('article', { class: 'kachel notiz' }, text.split(/\n{2,}/).filter((b) => b.trim()).map((block) => {
+// Fetter Text und Adressen
+const fett = (text) => text.split('**').flatMap((t, i) => (i % 2 ? [neu('b', {}, t)] : t.split(/(https:\/\/\S+)/).map((x, j) => (j % 2 ? neu('a', { href: x, target: '_blank', rel: 'noopener' }, x.replace('https://', '')) : x))));
+const alsSeite = (text) => neu('article', { class: 'kachel notiz' }, text.split(/\n{2,}/).filter((b) => b.trim()).map((block) => {
     const z = block.trim().split('\n');
     if (z[0].startsWith('### ')) return neu('h3', {}, z[0].slice(4));
     if (z[0].startsWith('## ')) return neu('h2', {}, z[0].slice(3));
-    if (z[0].startsWith('> ')) return neu('p', { class: 'hinweis' }, z[0].replace('> [!info] ', ''));
+    if (z[0].startsWith('> ')) return neu('p', { class: 'hinweis' }, z[0].replace(/^> (\[!info\] )?/, ''));
     if (z[0].startsWith('|')) {
       const zellen = (x) => x.slice(1, -1).split('|').map((t) => t.trim());
       return neu('div', { class: 'quer', tabindex: '0' }, neu('table', {}, neu('thead', {}, neu('tr', {}, zellen(z[0]).map((t) => neu('th', {}, t)))), neu('tbody', {}, z.slice(2).map((x) => neu('tr', {}, zellen(x).map((t) => neu('td', {}, fett(t))))))));
     }
     if (z[0].startsWith('- ')) return neu('ul', {}, z.map((x) => neu('li', {}, fett(x.slice(2)))));
+    if (z[0].startsWith('1. ')) return neu('ol', {}, z.map((x) => neu('li', {}, fett(x.replace(/^\d+\. /, '')))));
     return neu('p', {}, fett(block.replace(/```(text)?/g, '').trim()));
-  })));
+  }));
+const ohneKopf = (text) => text.split('---\n').slice(2).join('---\n');
+export function zeigeNotiz() {
+  kopf(notizName(zustand.daten), 'So steht die Notiz in Obsidian. Jeder Eintrag schreibt sie neu.', '#/einstellungen', 'Einstellungen');
+  $('inhalt').replaceChildren(alsSeite(ohneKopf(notizText(zustand.daten, '(hier steht der Link zum Zurückholen)', zustand.tag ? new Date(`${zustand.tag}T12:00`) : new Date()))));
+}
+
+// ---------- Infos zur App. Auch ohne eigenen Plan zu öffnen.
+
+export function zeigeInfos() {
+  const o = zustand.daten?.einstellungen.obsidian;
+  kopf(INFO_NAME, 'Alles Wichtige an einem Ort', '#/start', zustand.daten ? 'Übersicht' : 'Zurück');
+  $('inhalt').replaceChildren(...[
+    !imBeispiel && (o?.verbunden
+      ? neu('button', { class: 'knopf voll', onclick: async () => { melde(await sendeInfos(zustand.daten) ? `«${INFO_NAME}» liegt jetzt in Obsidian.` : 'Obsidian ging nicht auf. Ist die App auf diesem Gerät installiert?'); } }, 'In Obsidian ablegen')
+      : neu('p', { class: 'hinweis' }, 'Sobald Obsidian verbunden ist, kannst du diese Infos hier in deinen Ordner legen.')),
+    alsSeite(ohneKopf(INFOS))].filter(Boolean));
 }

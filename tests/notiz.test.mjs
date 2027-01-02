@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { notizText, notizAdresse } from '../js/notiz.js';
+import { INFOS } from '../js/infos.js';
 import { packe, entpacke, ANFANG } from '../js/uebernahme.js';
 const d = JSON.parse(readFileSync(new URL('../data/beispiel.json', import.meta.url)));
 d.buchungen[0].notiz = 'Brot ``` | [[x]]\nzwei';
@@ -21,4 +22,10 @@ test('Adresse überschreibt die eigene Notiz, Sonderzeichen bleiben heil', () =>
   assert.equal(a.searchParams.get('content'), 'a & b\nc');
   assert.equal(a.searchParams.get('overwrite'), 'true');
   assert.equal(new URL(notizAdresse({ vault: 'v' }, 'n', null)).searchParams.get('clipboard'), 'true');
+});
+test('Die Infos passen in eine Obsidian-Adresse und enthalten kein ß', () => {
+  const a = notizAdresse({ vault: 'v', ordner: 'Flinis' }, 'Flinis Infos', INFOS);
+  assert.ok(a.length < 30000, `${a.length}`);
+  assert.equal(new URL(a).searchParams.get('file'), 'Flinis/Flinis Infos');
+  assert.ok(!INFOS.includes('ß'));
 });

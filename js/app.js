@@ -10,22 +10,22 @@ import { zeigeEintragen } from './eintragen.js';
 import { zeigeBausteine, zeigeBaustein } from './baukasten.js';
 import { symbol } from './symbole.js';
 import { zeigeMonat, zeigeSchulden, zeigeSparen, zeigeJahr } from './seiten.js';
-import { zeigeEinstellungen, zeigeAnnahmen, zeigeNotiz, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
+import { zeigeEinstellungen, zeigeAnnahmen, zeigeNotiz, zeigeInfos, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
 
-const SEITEN = { start: zeigeStart, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz, bausteine: zeigeBausteine, suche: zeigeSuche };
+const SEITEN = { start: zeigeStart, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz, bausteine: zeigeBausteine, suche: zeigeSuche, infos: zeigeInfos };
 let vorher = null;
 
 function zeichne() {
   const [, name = 'start', id] = location.hash.split('/');
-  const seite = zustand.daten && Object.hasOwn(SEITEN, name) ? name : 'start';
+  const seite = (zustand.daten || name === 'infos') && Object.hasOwn(SEITEN, name) ? name : 'start';
   document.body.dataset.seite = seite;
   $('nav').hidden = !zustand.daten;
   if (['schulden', 'sparen'].includes(seite)) $('nav-konten').href = `#/${seite}`;
   for (const a of document.querySelectorAll('#nav a')) {
-    if (a.hash === `#/${seite}` || (['einstellungen', 'annahmen', 'notiz', 'jahr', 'suche'].includes(seite) && a.hash === '#/start')) a.setAttribute('aria-current', 'page');
+    if (a.hash === `#/${seite}` || (['einstellungen', 'annahmen', 'notiz', 'jahr', 'suche', 'infos'].includes(seite) && a.hash === '#/start')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  if (zustand.daten) SEITEN[seite](id); else zeigeWillkommen();
+  if (zustand.daten || seite === 'infos') SEITEN[seite](id); else zeigeWillkommen();
   setzeDesign();
   if (vorher !== null && vorher !== seite) { scrollTo(0, 0); $('inhalt').focus({ preventScroll: true }); }
   vorher = seite;
