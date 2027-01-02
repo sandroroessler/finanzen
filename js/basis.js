@@ -6,6 +6,12 @@ import { merkeAenderung, sende } from './obsidian.js';
 
 export const $ = (id) => document.getElementById(id);
 export const imBeispiel = new URLSearchParams(location.search).has('beispiel') || 'beispiel' in document.documentElement.dataset;
+// Auf dem Home-Bildschirm soll das Beispiel das Beispiel bleiben. Darum hat es einen eigenen Namen und eine eigene Startadresse.
+if (imBeispiel && !('beispiel' in document.documentElement.dataset)) {
+  document.title = 'Flinis Beispiel';
+  document.querySelector('link[rel="manifest"]').href = 'beispiel.webmanifest';
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = 'Flinis Beispiel';
+}
 export const zustand = { daten: null, sicht: null };
 // Das Beispiel spielt an einem festen Tag, damit schon Einträge da sind
 export const heute = () => zustand.tag ?? alsTag();

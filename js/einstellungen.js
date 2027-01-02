@@ -67,7 +67,7 @@ export async function gibDatei(datei) {
 function obsidianFormular() {
   const o = zustand.daten.einstellungen.obsidian ?? {};
   const vault = roh('vault', { value: o.vault ?? '' });
-  const ordner = roh('ordner', { value: o.ordner ?? 'Finanzen' });
+  const ordner = roh('ordner', { value: o.ordner ?? 'Flinis' });
   const fehler = neu('p', { class: 'fehler', role: 'alert' });
   const { zeit, offen } = stand();
   const wann = zeit && new Date(zeit);
