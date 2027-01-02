@@ -36,6 +36,7 @@ Die leere App und das Beispiel können nebeneinander liegen. Das Beispiel heisst
 - **Eintragen:** Plus antippen, Betrag eingeben, wofür wählen.
 - **Quittung:** Plus antippen, Kamera wählen, Vorschlag prüfen. Das Foto bleibt auf dem iPhone.
 - **Rechnung bezahlt:** Auf der Übersicht den Kreis neben dem Posten antippen.
+- **Haken entfernen:** Den grünen Haken nochmals antippen.
 - **Ändern oder löschen:** Den Eintrag antippen.
 - **Suchen:** Die Lupe oben auf der Übersicht.
 
