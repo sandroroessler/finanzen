@@ -135,6 +135,7 @@ function obsidianFormular() {
     ? `Die Einträge bleiben auf diesem Gerät gespeichert. «Senden» auf der Übersicht bringt alles auf einmal in die Notiz «${notizName(zustand.daten)}». ${wann ? `Zuletzt am ${tagKurz(alsTag(wann))} um ${uhrzeit(wann)} Uhr übergeben.` : ''}${offen ? ` Offen: ${offen}.` : ''}`
     : `Die App schreibt alles in die Notiz «${notizName(zustand.daten)}», sobald du auf der Übersicht «Senden» antippst.`),
   eingabe('Name des Vaults', vault), eingabe('Ordner im Vault', ordner), fehler,
+  o.verbunden && neu('button', { class: 'knopf', onclick: () => sende(zustand.daten) }, 'Jetzt an Obsidian senden'),
   neu('button', { type: 'submit', class: 'knopf voll' }, o.verbunden ? 'Neu verbinden' : 'Verbinden und testen'),
   neu('p', { class: 'hinweis' }, 'Der Name muss genau stimmen. Es geht auch die Vault-ID aus der Liste der Vaults in Obsidian.')));
 }

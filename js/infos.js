@@ -66,6 +66,15 @@ Die leere App und das Beispiel können nebeneinander liegen. Das Beispiel heisst
 
 Jeder Eintrag ist sofort auf dem iPhone gespeichert. Mit «Senden» auf der Übersicht geht alles auf einmal in die Notiz «Flinis» mit der Jahreszahl. Nur dann öffnet sich Obsidian. Änderungen in Obsidian kommen nicht zurück in die App.
 
+## Obsidian automatisch aktuell halten
+
+Die Erweiterung «Flinis Sicherung» holt beim Öffnen von Obsidian den neusten Stand aus der Online-Sicherung. «Senden» braucht es dann nicht mehr.
+
+1. Zuerst in Flinis die automatische Sicherung einschalten.
+2. In Obsidian unter «Einstellungen», «Externe Erweiterungen» die Erweiterung «BRAT» installieren und einschalten.
+3. In BRAT «Add beta plugin» antippen und https://github.com/sandroroessler/finanzen eingeben.
+4. Bei «Flinis Sicherung» das gleiche Projekt und den gleichen Zugangsschlüssel eintragen wie in Flinis.
+
 ## Daten sichern und zurückholen
 
 - Die Daten liegen nur auf dem Gerät. Wird die App gelöscht, können sie weg sein.

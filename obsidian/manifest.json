@@ -1,0 +1,9 @@
+{
+  "id": "flinis-sicherung",
+  "name": "Flinis Sicherung",
+  "version": "1.0.0",
+  "minAppVersion": "1.8.7",
+  "description": "Holt beim Öffnen den neusten Stand der App Flinis aus deinem privaten GitHub-Projekt.",
+  "author": "Flinis",
+  "isDesktopOnly": false
+}
