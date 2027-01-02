@@ -62,9 +62,17 @@ export function postenZeile(nr, p, ein) {
       postenSymbol(p.id), neu('span', { class: 'text' }, p.name, p.notiz && neu('small', {}, p.notiz)),
       neu('span', { class: 'wert' }, hat ? neu('strong', { class: ueber && 'zuviel' }, franken(p.ist)) : neu('span', { class: 'offen' }, franken(p.plan)), hat && p.ist !== p.plan && neu('small', {}, `Plan ${franken(p.plan)}`))),
     !p.frei && (hat
-      ? neu('span', { class: 'haken ja' }, symbol('haken'))
+      ? hakenWeg(nr, p)
       : p.plan > 0 ? neu('button', { class: 'haken', 'aria-label': `${p.name} wie geplant eintragen, ${franken(p.plan)}`, onclick: () => wieGeplant(nr, [p]) }, symbol('haken')) : neu('span', { class: 'haken' })));
 }
+
+// Der gesetzte Haken. Antippen nimmt den Eintrag zurück. Nachgefragt wird nur, wenn dabei mehr verloren ginge als ein Betrag wie geplant.
+export const hakenWeg = (nr, p) => neu('button', { class: 'haken ja', 'aria-label': `${p.name}: Haken entfernen`, onclick: async () => {
+  const liste = zustand.daten.buchungen.filter((b) => b.monat === nr && b.posten === p.id);
+  const einfach = liste.length === 1 && liste[0].betrag === p.plan && !liste[0].notiz;
+  if (!einfach && !await frage(liste.length === 1 ? `Den Eintrag von ${franken(liste[0].betrag)} bei «${p.name}» löschen?` : `Alle ${liste.length} Einträge bei «${p.name}» in diesem Monat löschen, zusammen ${franken(p.ist)}?`, 'Löschen')) return;
+  aendere((d) => { d.buchungen = d.buchungen.filter((b) => b.monat !== nr || b.posten !== p.id); }, `${p.name}: Haken entfernt`);
+} }, symbol('haken'));
 
 export function wieGeplant(nr, liste) {
   const text = liste.length === 1 ? `${liste[0].name}: ${franken(liste[0].plan)} eingetragen` : `${liste.length} Posten eingetragen`;

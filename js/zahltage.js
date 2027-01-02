@@ -1,7 +1,7 @@
 // Zahltage: der Abschnitt «Als Nächstes» und das Blatt, auf dem man die Tage festlegt
 import { $, neu, zustand, aendere, heute, melde } from './basis.js';
 import { franken, tagKurz } from './format.js';
-import { buch, gruppe, postenBlatt, postenSymbol, wieGeplant, zeigeBlatt } from './buch.js';
+import { buch, finde, gruppe, hakenWeg, postenBlatt, postenSymbol, wieGeplant, zeigeBlatt } from './buch.js';
 import { gibDatei } from './einstellungen.js';
 import { gueltigerTag, kalender, offeneTermine } from './termine.js';
 import { symbol } from './symbole.js';
@@ -16,9 +16,13 @@ export function alsNaechstes() {
   const knopf = (text) => neu('button', { class: 'textlink', onclick: zeigeZahltage }, text);
   if (!passende(plan).some(([, l]) => l.some((p) => gueltigerTag(p.tag)))) return gruppe('Als Nächstes', null, neu('p', { class: 'hinweis' }, 'Leg fest, wann du was bezahlst. Dann steht hier, was ansteht.'), neu('button', { class: 'knopf', onclick: zeigeZahltage }, 'Zahltage festlegen'));
   const offen = offeneTermine(zustand.daten, zustand.sicht, heute());
-  return gruppe('Als Nächstes', knopf('Zahltage'), offen.length ? buch(...offen.slice(0, ZEIGE).map((t) => neu('li', {},
+  // Was heute abgehakt wurde, bleibt bis morgen stehen. So lässt sich ein falscher Haken gleich wieder entfernen.
+  const mitTag = new Set(plan.gruppen.flatMap((g) => g.posten).filter((p) => gueltigerTag(p.tag) && !p.weg).map((p) => p.id));
+  const heuteBezahlt = [...new Map(zustand.daten.buchungen.filter((b) => b.datum === heute() && b.monat > 0 && mitTag.has(b.posten)).map((b) => [`${b.monat}/${b.posten}`, b])).values()].reverse().slice(0, ZEIGE)
+    .map((b) => { const p = finde(b.monat, b.posten); return neu('li', {}, neu('button', { class: 'zeile', onclick: () => postenBlatt(b.monat, p.id) }, postenSymbol(p.id), neu('span', { class: 'text' }, p.name, neu('small', {}, 'Heute abgehakt')), neu('span', { class: 'wert' }, neu('strong', {}, franken(p.ist)))), hakenWeg(b.monat, p)); });
+  return gruppe('Als Nächstes', knopf('Zahltage'), offen.length + heuteBezahlt.length ? buch(...offen.slice(0, ZEIGE).map((t) => neu('li', {},
     neu('button', { class: 'zeile', onclick: () => postenBlatt(t.nr, t.posten.id) }, postenSymbol(t.posten.id), neu('span', { class: 'text' }, t.posten.name, neu('small', { class: t.tage < 0 && 'zuviel' }, wann(t))), neu('span', { class: 'wert' }, neu('strong', {}, franken(t.posten.plan)))),
-    neu('button', { class: 'haken', 'aria-label': `${t.posten.name} ist bezahlt, ${franken(t.posten.plan)}`, onclick: () => wieGeplant(t.nr, [t.posten]) }, symbol('haken')))))
+    neu('button', { class: 'haken', 'aria-label': `${t.posten.name} ist bezahlt, ${franken(t.posten.plan)}`, onclick: () => wieGeplant(t.nr, [t.posten]) }, symbol('haken')))), ...heuteBezahlt)
     : neu('p', { class: 'hinweis' }, 'Bis zum nächsten Lohn ist alles bezahlt, was einen Zahltag hat.'),
   offen.length > ZEIGE && neu('p', { class: 'hinweis' }, `Dazu ${offen.length - ZEIGE === 1 ? 'noch 1 weiterer' : `noch ${offen.length - ZEIGE} weitere`} bis zum nächsten Lohn.`));
 }
