@@ -4,13 +4,14 @@ import { beginneAuftakt } from './auftakt.js';
 import { rechne } from './rechnen.js';
 import { ANFANG } from './uebernahme.js';
 import { bereiteVor } from './obsidian.js';
+import { merkeZumSichern, richteSicherungEin } from './sicherung.js';
 import { zeigeStart } from './start.js';
 import { zeigeSuche } from './suche.js';
 import { zeigeEintragen } from './eintragen.js';
 import { zeigeBausteine, zeigeBaustein } from './baukasten.js';
 import { symbol } from './symbole.js';
 import { zeigeMonat, zeigeSchulden, zeigeSparen, zeigeJahr } from './seiten.js';
-import { zeigeEinstellungen, zeigeAnnahmen, zeigeNotiz, zeigeInfos, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
+import { zeigeEinstellungen, zeigeAnnahmen, zeigeNotiz, zeigeInfos, sicherungsText, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
 
 const SEITEN = { start: zeigeStart, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz, bausteine: zeigeBausteine, suche: zeigeSuche, infos: zeigeInfos };
 let vorher = null;
@@ -80,13 +81,15 @@ async function start() {
   addEventListener('hashchange', () => { const l = nimmLink(); $('blatt').close(); zeichne(); if (l) uebernimmLink(l); });
   document.addEventListener('neu-zeichnen', zeichne);
   document.addEventListener('baustein', (e) => zeigeBaustein(e.detail));
+  document.addEventListener('sicherung-stand', () => { if ($('sicherung-stand')) $('sicherung-stand').textContent = sicherungsText(); else if (document.body.dataset.seite === 'start' && !$('blatt').open) zeichne(); });
   document.addEventListener('obsidian-stand', () => { if (!$('blatt').open && document.body.dataset.seite !== 'einstellungen') zeichne(); });
   // Nach Mitternacht oder am Lohntag stimmt der alte Stand nicht mehr
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('blatt').open && !['einstellungen'].includes(document.body.dataset.seite)) zeichne(); });
   $('blatt').addEventListener('click', (e) => { if (e.target === $('blatt')) $('blatt').close(); });
   await beendeAuftakt();
   if (link) await uebernimmLink(link);
-  if (zustand.daten && !imBeispiel) bereiteVor(zustand.daten);
+  if (!imBeispiel) richteSicherungEin();
+  if (zustand.daten && !imBeispiel) { bereiteVor(zustand.daten); merkeZumSichern(zustand.daten, false); }
   if (!('beispiel' in document.documentElement.dataset)) richteOfflineEin();
 }
 start().catch((f) => { console.error(f); beendeAuftakt(); melde('Etwas ist schiefgelaufen. Öffne die App nochmals.'); });
