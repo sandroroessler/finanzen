@@ -1,6 +1,6 @@
 // Legt alle Dateien auf dem Gerät ab, damit die App ohne Internet läuft.
 // Bei jeder Änderung die Nummer erhöhen, sonst bleibt die alte Fassung aktiv.
-const VERSION = 9;
+const VERSION = 10;
 const VORRAT = `finanzen-v${VERSION}`;
 // Die Texterkennung ist gross und ändert sich kaum. Sie liegt getrennt, damit sie nicht bei jeder neuen Fassung nochmals lädt.
 const LESER = 'finanzen-leser-1';
