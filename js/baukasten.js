@@ -10,13 +10,14 @@ import { merkeAenderung } from './obsidian.js';
 import { symbol } from './symbole.js';
 import { annahmeBlatt } from './einstellungen.js';
 import { zeigeSchaetzer } from './schaetzer.js';
+import { zeigeZahltage } from './zahltage.js';
 
 const ersterMonat = () => Math.max(1, jetztNr());
 const zu = () => $('blatt').close();
 
 // Monat und Jahr in n Monaten ab dem Monat nr
 export const wannFertig = (n, nr) => { const i = nr - 1 + n - 1; return `${MONATE[((i % 12) + 12) % 12]} ${zustand.daten.plan.jahr + Math.floor(i / 12)}`; };
-const dauer = (n) => { const [j, m] = [Math.floor(n / 12), n % 12]; return [j && `${j} ${j === 1 ? 'Jahr' : 'Jahre'}`, m && `${m} ${m === 1 ? 'Monat' : 'Monate'}`].filter(Boolean).join(' und '); };
+export const dauer = (n) => { const [j, m] = [Math.floor(n / 12), n % 12]; return [j && `${j} ${j === 1 ? 'Jahr' : 'Jahre'}`, m && `${m} ${m === 1 ? 'Monat' : 'Monate'}`].filter(Boolean).join(' und '); };
 
 // ---------- Übersicht der eigenen Bausteine
 
@@ -38,7 +39,7 @@ export function zeigeBausteine() {
   $('inhalt').replaceChildren(
     neu('button', { class: 'knopf voll', onclick: zeigeKatalog }, symbol('plus'), 'Baustein hinzufügen'),
     ...gruppen.map(([g, liste]) => gruppe(g.name, null, buch(...liste.map((p) => { const t = beschreibe(p); return zeile(p.name, t.klein, t.wert, t.rechts, () => zeigeBaustein(p.id), postenSymbol(p.id)); })))),
-    gruppen.length ? neu('button', { class: 'knopf', onclick: () => { location.hash = '#/annahmen'; } }, 'Alle Werte im Detail') : neu('div', { class: 'kachel' }, neu('p', {}, 'Noch keine Bausteine. Fang am besten mit deinem Lohn und der Miete an.')),
+    gruppen.length ? neu('div', {}, neu('button', { class: 'knopf', onclick: zeigeZahltage }, 'Zahltage festlegen'), neu('button', { class: 'knopf', onclick: () => { location.hash = '#/annahmen'; } }, 'Alle Werte im Detail')) : neu('div', { class: 'kachel' }, neu('p', {}, 'Noch keine Bausteine. Fang am besten mit deinem Lohn und der Miete an.')),
     neu('button', { class: 'knopf rot', onclick: async () => { if (await frage('Alles leeren und neu zusammenstellen? Auch deine Einträge verschwinden aus der App.', 'Alles leeren')) zeigeNeuerPlan(); } }, 'Alles leeren und neu anfangen'));
 }
 

@@ -1,6 +1,7 @@
 // Die Notiz für Obsidian: der ganze Stand in einer Datei, jedes Mal neu geschrieben.
 import { franken, tagKurz, uhrzeit, alsTag, MONATE } from './format.js';
 import { rechne, periodeVon, endeVon } from './rechnen.js';
+import { offeneTermine } from './termine.js';
 
 const sauber = (text) => String(text).replace(/[|`[\]<>\s]+/g, ' ').trim();
 const tabelle = (kopf, zeilen) => [`| ${kopf.join(' | ')} |`, `|${kopf.map((_, i) => (i ? ' ---: ' : ' --- ')).join('|')}|`, ...zeilen.map((z) => `| ${z.join(' | ')} |`)];
@@ -26,6 +27,8 @@ export function notizText(daten, link, jetzt = new Date()) {
     z.push(`## ${m.name}, ${ende}`, '', `Voraussichtlich übrig: **${franken(m.rest.voraus)}**${m.rest.notiz ? ` (${sauber(m.rest.notiz)})` : ''}`, '',
       ...tabelle(['Posten', 'Plan', 'Tatsächlich'], m.gruppen.flatMap((g) => [[`**${g.name}**`, `**${franken(g.plan)}**`, g.ist === null ? '' : `**${franken(g.ist)}**`], ...g.liste.filter((p) => p.plan || p.ist !== null).map((p) => [p.name, franken(p.plan), oder(p.ist)])])), '');
   }
+  const offen = offeneTermine(daten, r, heute);
+  if (offen.length) z.push('## Als Nächstes', '', ...offen.map((t) => `- ${tagKurz(t.datum)}: ${sauber(t.posten.name)} **${franken(t.posten.plan)}**${t.tage < 0 ? ', überfällig' : ''}`), '');
   const dez = r.monate[11];
   z.push('## Schulden und Steuern', '', ...tabelle(['Posten', 'Jetzt', 'Ende Jahr'], [
     ...m.schulden.map((s, i) => [s.name, franken(s.jetzt), franken(dez.schulden[i].ende)]),

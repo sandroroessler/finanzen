@@ -1,12 +1,12 @@
 // Legt alle Dateien auf dem Gerät ab, damit die App ohne Internet läuft.
 // Bei jeder Änderung die Nummer erhöhen, sonst bleibt die alte Fassung aktiv.
-const VERSION = 7;
+const VERSION = 8;
 const VORRAT = `finanzen-v${VERSION}`;
 // Die Texterkennung ist gross und ändert sich kaum. Sie liegt getrennt, damit sie nicht bei jeder neuen Fassung nochmals lädt.
 const LESER = 'finanzen-leser-1';
 const LESER_DATEIEN = ['./lib/tesseract.js', './lib/tesseract-worker.js', './lib/tesseract-core.js', './lib/deutsch.txt'];
 const DATEIEN = ['./', './index.html', './manifest.webmanifest', './css/style.css', './fonts/figtree.woff2', './data/beispiel.json', './data/beispiel-eintraege.json',
-  './js/app.js', './js/auftakt.js', './js/steuern.js', './js/schaetzer.js', './js/basis.js', './js/buch.js', './js/einstellungen.js', './js/format.js', './js/start.js', './js/eintragen.js', './js/symbole.js', './js/scanner.js', './js/leser.js', './js/quittung.js', './js/baukasten.js', './js/katalog.js', './js/umbau.js', './js/kredit.js', './js/notiz.js', './js/obsidian.js', './js/rechnen.js', './js/seiten.js', './js/speicher.js', './js/uebernahme.js',
+  './js/app.js', './js/auftakt.js', './js/steuern.js', './js/schaetzer.js', './js/termine.js', './js/zahltage.js', './js/tilgen.js', './js/schuldenrechner.js', './js/suche.js', './js/basis.js', './js/buch.js', './js/einstellungen.js', './js/format.js', './js/start.js', './js/eintragen.js', './js/symbole.js', './js/scanner.js', './js/leser.js', './js/quittung.js', './js/baukasten.js', './js/katalog.js', './js/umbau.js', './js/kredit.js', './js/notiz.js', './js/obsidian.js', './js/rechnen.js', './js/seiten.js', './js/speicher.js', './js/uebernahme.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

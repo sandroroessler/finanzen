@@ -5,13 +5,14 @@ import { rechne } from './rechnen.js';
 import { ANFANG } from './uebernahme.js';
 import { bereiteVor } from './obsidian.js';
 import { zeigeStart } from './start.js';
+import { zeigeSuche } from './suche.js';
 import { zeigeEintragen } from './eintragen.js';
 import { zeigeBausteine, zeigeBaustein } from './baukasten.js';
 import { symbol } from './symbole.js';
 import { zeigeMonat, zeigeSchulden, zeigeSparen, zeigeJahr } from './seiten.js';
 import { zeigeEinstellungen, zeigeAnnahmen, zeigeNotiz, zeigeWillkommen, uebernimmLink } from './einstellungen.js';
 
-const SEITEN = { start: zeigeStart, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz, bausteine: zeigeBausteine };
+const SEITEN = { start: zeigeStart, monat: zeigeMonat, schulden: zeigeSchulden, sparen: zeigeSparen, jahr: zeigeJahr, einstellungen: zeigeEinstellungen, annahmen: zeigeAnnahmen, notiz: zeigeNotiz, bausteine: zeigeBausteine, suche: zeigeSuche };
 let vorher = null;
 
 function zeichne() {
@@ -21,7 +22,7 @@ function zeichne() {
   $('nav').hidden = !zustand.daten;
   if (['schulden', 'sparen'].includes(seite)) $('nav-konten').href = `#/${seite}`;
   for (const a of document.querySelectorAll('#nav a')) {
-    if (a.hash === `#/${seite}` || (['einstellungen', 'annahmen', 'notiz', 'jahr'].includes(seite) && a.hash === '#/start')) a.setAttribute('aria-current', 'page');
+    if (a.hash === `#/${seite}` || (['einstellungen', 'annahmen', 'notiz', 'jahr', 'suche'].includes(seite) && a.hash === '#/start')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   if (zustand.daten) SEITEN[seite](id); else zeigeWillkommen();

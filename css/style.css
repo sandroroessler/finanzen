@@ -198,6 +198,14 @@ th, td { padding: 7px 8px; border-bottom: 1px solid var(--linie); text-align: ri
 @media (min-width: 700px) { dialog { margin: auto; border-radius: 30px; } }
 @media (prefers-reduced-motion: no-preference) { .plus, .knopf, .rund { transition: transform .12s; } dialog[open] { animation: auf .22s cubic-bezier(.2, .8, .2, 1); } @keyframes auf { from { transform: translateY(40px); opacity: .4; } } }
 
+.tagzeile { display: flex; align-items: center; gap: 12px; }
+.tagzeile label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 0; font-size: 1rem; color: var(--text); overflow-wrap: anywhere; }
+.tagzeile .tag { flex: none; width: 64px; text-align: center; font-weight: 700; }
+.titel .textlink { margin: -10px 0; }
+.zwischen { margin: 18px 0 -4px; font-size: 1rem; }
+.treffer { display: grid; gap: 14px; }
+.suchfeld input { background: var(--kachel); }
+
 /* Auftakt beim Öffnen, zusammen knapp eineinhalb Sekunden. js/auftakt.js setzt «fertig», sobald die App bereit ist. */
 .auftakt { position: fixed; z-index: 10; inset: 0; display: grid; place-content: center; justify-items: center; background: #3d4ee8; color: #fff; animation: auftakt-notfalls .3s 6s forwards; }
 .auftakt svg { width: min(50vw, 210px); height: auto; overflow: visible; stroke-width: 60; }

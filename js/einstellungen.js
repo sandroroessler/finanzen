@@ -53,8 +53,9 @@ export function zeigeWillkommen() {
 
 // ---------- Einstellungen
 
-async function sichereDatei() {
-  const datei = new File([JSON.stringify(zustand.daten, null, 1)], `flinis-${heute()}.json`, { type: 'application/json' });
+const sichereDatei = () => gibDatei(new File([JSON.stringify(zustand.daten, null, 1)], `flinis-${heute()}.json`, { type: 'application/json' }));
+// Auf dem Handy über «Teilen», sonst als Download
+export async function gibDatei(datei) {
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [datei] })) {
     try { await navigator.share({ files: [datei] }); return; } catch (f) { if (f.name === 'AbortError') return; }
   }
