@@ -45,7 +45,7 @@ export const neueBuchung = (monat, posten, betrag, datum = heute(), notiz = '') 
 
 // Sagt, ob der Stand in Obsidian ist, und lässt Offenes nachholen
 export function obsidianStreifen() {
-  if (imBeispiel && document.body.dataset.seite !== 'start') return null;
+  if (document.body.dataset.seite !== 'start') return null;
   if (imBeispiel) return neu('div', { class: 'streifen' }, neu('p', {}, 'Beispiel mit erfundenen Zahlen'), neu('a', { href: '#/notiz' }, 'Notiz ansehen'));
   const { obsidian } = zustand.daten.einstellungen;
   if (!obsidian?.verbunden) return neu('div', { class: 'streifen' }, neu('p', {}, 'Obsidian ist noch nicht verbunden.'), neu('a', { href: '#/einstellungen' }, 'Verbinden'));

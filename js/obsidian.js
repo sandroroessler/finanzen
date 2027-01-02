@@ -1,5 +1,5 @@
-// Verbindung zu Obsidian. Nach jedem Eintrag öffnet die App Obsidian und lässt die eigene Notiz neu schreiben.
-// Eine Web-App darf auf dem iPhone nichts im Hintergrund an andere Apps schicken. Darum der kurze Wechsel.
+// Verbindung zu Obsidian. Auf «Senden» öffnet die App Obsidian und lässt die eigene Notiz neu schreiben.
+// Eine Web-App darf auf dem iPhone nichts im Hintergrund an andere Apps schicken. Darum sammelt sie die Änderungen, statt bei jeder zu wechseln.
 import { ANFANG, packe } from './uebernahme.js';
 import { notizText, notizAdresse, notizName } from './notiz.js';
 import { INFOS, INFO_NAME } from './infos.js';

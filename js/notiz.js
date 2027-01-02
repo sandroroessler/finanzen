@@ -18,7 +18,7 @@ export function notizText(daten, link, jetzt = new Date()) {
   const m = r.monate[Math.max(0, nr - 1)];
   const namen = new Map([...plan.uebergang.posten, ...plan.gruppen.flatMap((g) => g.posten)].map((p) => [p.id, p.name]));
   const z = ['---', 'tags:', '  - finanzen', `stand: ${heute}T${uhrzeit(jetzt)}`, '---', '',
-    `> [!info] Diese Notiz schreibt die App «Flinis» bei jedem Eintrag neu. Eigene Notizen bitte in eine andere Datei.`, '',
+    `> [!info] Diese Notiz schreibt die App «Flinis» jedes Mal ganz neu. Eigene Notizen bitte in eine andere Datei.`, '',
     `Stand: ${tagKurz(heute)} ${jetzt.getFullYear()}, ${uhrzeit(jetzt)} Uhr. Alles in CHF.`, ''];
   const ende = `bis ${tagKurz(endeVon(nr, plan).toISOString().slice(0, 10))}`;
   if (nr === 0) {
