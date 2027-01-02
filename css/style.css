@@ -150,7 +150,7 @@ main > .knopf { margin-top: 0; }
 .knopf.voll { background: var(--blau); color: #fff; }
 .knopf.unten { position: sticky; bottom: 12px; box-shadow: 0 0 0 12px var(--kachel); }
 .knopf.rot { background: none; color: var(--fehler); }
-dialog { width: 100%; max-width: 36rem; max-height: calc(94svh - var(--tastatur, 0px)); margin: auto auto var(--tastatur, 0px); padding: 0; border: 0; border-radius: 30px 30px 0 0; background: var(--kachel); color: var(--text); overflow-y: auto; }
+dialog { width: 100%; max-width: 36rem; max-height: calc(var(--sicht, 94svh) - 10px); margin: auto auto var(--tastatur, 0px); padding: 0; border: 0; border-radius: 30px 30px 0 0; background: var(--kachel); color: var(--text); overflow-y: auto; }
 dialog::backdrop { background: rgb(12 15 36 / .5); }
 #blatt-inhalt { padding: 14px 20px calc(20px + env(safe-area-inset-bottom)); }
 #blatt-inhalt .gruppe { padding: 14px 0 0; box-shadow: none; }
@@ -160,9 +160,9 @@ dialog::backdrop { background: rgb(12 15 36 / .5); }
 .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .zwei > * { min-width: 0; }
 .frage { padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); }
-.betrag { min-height: 84px; margin-top: 8px; padding: 0; background: none; border: 0; border-radius: 0; text-align: center; font-size: 3.5rem; font-weight: 750; letter-spacing: -.04em; }
+.betrag { min-height: 84px; margin-top: 14px; padding: 0; border-radius: 22px; text-align: center; font-size: 3.5rem; font-weight: 750; letter-spacing: -.04em; }
 .betrag::placeholder { color: color-mix(in srgb, var(--leise) 55%, transparent); }
-.rest { min-height: 1.35em; text-align: center; color: var(--leise); }
+.rest { min-height: 1.35em; margin-top: 8px; text-align: center; color: var(--leise); }
 .umschalter { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; padding: 4px; border-radius: 24px; background: var(--grund); }
 .umschalter button { min-height: 42px; border-radius: 21px; font-weight: 650; }
 .umschalter [aria-pressed="true"] { background: var(--kachel); box-shadow: 0 2px 8px rgb(42 53 112 / .14); }
@@ -207,6 +207,13 @@ th, td { padding: 7px 8px; border-bottom: 1px solid var(--linie); text-align: ri
 .zwischen { margin: 18px 0 -4px; font-size: 1rem; }
 .treffer { display: grid; gap: 14px; }
 .suchfeld input { background: var(--kachel); }
+
+/* Solange man den Betrag tippt, zeigt das Blatt nur, was es dazu braucht. So hat alles über der Tastatur Platz. */
+.tastatur #blatt:has(.betrag:focus) :is(.blatt-kopf, .scannen, .nebenbei) { display: none; }
+.tastatur #blatt:has(.betrag:focus) .betrag { min-height: 64px; margin-top: 0; font-size: 2.9rem; }
+.tastatur #blatt:has(.betrag:focus) :is(.umschalter, .wofuer) { margin-top: 10px; }
+.tastatur #blatt:has(.betrag:focus) .wofuer button { min-height: 74px; padding: 7px 4px 6px; gap: 4px; }
+.tastatur #blatt-inhalt { padding-bottom: 14px; }
 
 /* Auftakt beim Öffnen, zusammen knapp eineinhalb Sekunden. js/auftakt.js setzt «fertig», sobald die App bereit ist. */
 .auftakt { position: fixed; z-index: 10; inset: 0; display: grid; place-content: center; justify-items: center; background: #3d4ee8; color: #fff; animation: auftakt-notfalls .3s 6s forwards; }

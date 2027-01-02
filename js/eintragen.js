@@ -59,7 +59,8 @@ export function zeigeEintragen() {
     const b = neueBuchung(nr, posten, zurueck ? -wert : wert, datum.value || heute(), notiz.value.trim());
     if (aendere((d) => { d.buchungen.push(b); }, `${franken(b.betrag)} eingetragen`)) $('blatt').close();
   } }, betrag, rest, neu('div', { class: 'umschalter', role: 'group', 'aria-label': 'Art' }, arten), wofuer, eingabe('Etwas anderes', andere),
-  neu('div', { class: 'zwei' }, eingabe('Datum', datum), eingabe('Notiz', notiz)), fehler, fuege));
+  neu('div', { class: 'zwei nebenbei' }, eingabe('Datum', datum), eingabe('Notiz', notiz)), fehler, fuege));
   baue();
-  betrag.focus();
+  // Am Handy bleibt die Tastatur zu, bis man den Betrag antippt. So ist beim Öffnen alles zu sehen.
+  if (!matchMedia('(pointer: coarse)').matches) betrag.focus();
 }
