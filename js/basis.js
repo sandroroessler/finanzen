@@ -32,7 +32,7 @@ export function neu(tag, eigenschaften = {}, ...kinder) {
     if (k.startsWith('on')) e.addEventListener(k.slice(2), w);
     else e.setAttribute(k, w === true ? '' : w);
   }
-  e.append(...kinder.flat().filter((k) => k !== null && k !== undefined && k !== false));
+  e.append(...kinder.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false));
   return e;
 }
 // Eigene Rückfrage statt confirm(): Das Antippen zählt danach noch, um Obsidian zu öffnen
