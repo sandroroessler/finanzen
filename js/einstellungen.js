@@ -84,11 +84,11 @@ function obsidianFormular() {
     const ja = await frage(`Ist in Obsidian die Notiz «${notizName(zustand.daten)}» erschienen?`, 'Ja', 'Nein');
     if (ja) stelleEin((x) => { x.obsidian.verbunden = true; });
     document.dispatchEvent(new Event('neu-zeichnen'));
-    melde(ja ? 'Verbunden. Ab jetzt geht jeder Eintrag an Obsidian.' : 'Nicht verbunden. Prüfe den Namen des Vaults.');
+    melde(ja ? 'Verbunden. Neues schickst du mit «Senden» auf der Übersicht.' : 'Nicht verbunden. Prüfe den Namen des Vaults.');
   } },
   neu('p', { class: 'hinweis' }, o.verbunden
-    ? `Jeder Eintrag öffnet kurz Obsidian und schreibt die Notiz «${notizName(zustand.daten)}» neu. ${wann ? `Zuletzt am ${tagKurz(alsTag(wann))} um ${uhrzeit(wann)} Uhr übergeben.` : ''}${offen ? ` Offen: ${offen}.` : ''}`
-    : `Die App schreibt alles in die Notiz «${notizName(zustand.daten)}» und hält sie bei jedem Eintrag aktuell.`),
+    ? `Die Einträge bleiben auf diesem Gerät gespeichert. «Senden» auf der Übersicht bringt alles auf einmal in die Notiz «${notizName(zustand.daten)}». ${wann ? `Zuletzt am ${tagKurz(alsTag(wann))} um ${uhrzeit(wann)} Uhr übergeben.` : ''}${offen ? ` Offen: ${offen}.` : ''}`
+    : `Die App schreibt alles in die Notiz «${notizName(zustand.daten)}», sobald du auf der Übersicht «Senden» antippst.`),
   eingabe('Name des Vaults', vault), eingabe('Ordner im Vault', ordner), fehler,
   neu('button', { type: 'submit', class: 'knopf voll' }, o.verbunden ? 'Neu verbinden' : 'Verbinden und testen'),
   neu('p', { class: 'hinweis' }, 'Der Name muss genau stimmen. Es geht auch die Vault-ID aus der Liste der Vaults in Obsidian.')));
@@ -97,7 +97,7 @@ function obsidianFormular() {
 export function zeigeEinstellungen() {
   const design = neu('select', { id: 'design', onchange: (e) => { if (stelleEin((x) => { x.design = e.target.value; })) setzeDesign(); } }, [['auto', 'Wie das Gerät'], ['hell', 'Hell'], ['dunkel', 'Dunkel']].map(([w, t]) => neu('option', { value: w, selected: w === (zustand.daten.einstellungen.design ?? 'auto') }, t)));
   kopf('Einstellungen', '', '#/start', 'Übersicht');
-  $('inhalt').replaceChildren(...[imBeispiel ? gruppe('Obsidian', null, neu('p', { class: 'hinweis' }, 'In der richtigen App verbindest du hier deinen Vault. Danach öffnet jeder Eintrag kurz Obsidian und schreibt die Notiz neu. Im Beispiel ist das ausgeschaltet.')) : obsidianFormular(),
+  $('inhalt').replaceChildren(...[imBeispiel ? gruppe('Obsidian', null, neu('p', { class: 'hinweis' }, 'In der richtigen App verbindest du hier deinen Vault. Danach bringt «Senden» auf der Übersicht alle Einträge auf einmal in die Notiz. Im Beispiel ist das ausgeschaltet.')) : obsidianFormular(),
     gruppe('Plan', null, buch(zeile('Annahmen', 'Lohn, Raten, Zinsen und Startwerte', 'Ändern', null, () => { location.hash = '#/annahmen'; }))),
     gruppe('Aussehen', null, eingabe('Hell oder dunkel', design)),
     gruppe('Notizen', null, buch(zeile('So sieht die Notiz in Obsidian aus', null, 'Ansehen', null, () => { location.hash = '#/notiz'; }), zeile('Infos und Anleitung', 'Auch für deinen Ordner in Obsidian', 'Ansehen', null, () => { location.hash = '#/infos'; }))),
@@ -143,7 +143,7 @@ const alsSeite = (text) => neu('article', { class: 'kachel notiz' }, text.split(
   }));
 const ohneKopf = (text) => text.split('---\n').slice(2).join('---\n');
 export function zeigeNotiz() {
-  kopf(notizName(zustand.daten), 'So steht die Notiz in Obsidian. Jeder Eintrag schreibt sie neu.', '#/einstellungen', 'Einstellungen');
+  kopf(notizName(zustand.daten), 'So steht die Notiz nach dem nächsten «Senden» in Obsidian.', '#/einstellungen', 'Einstellungen');
   $('inhalt').replaceChildren(alsSeite(ohneKopf(notizText(zustand.daten, '(hier steht der Link zum Zurückholen)', zustand.tag ? new Date(`${zustand.tag}T12:00`) : new Date()))));
 }
 

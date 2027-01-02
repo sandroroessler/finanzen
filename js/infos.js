@@ -64,7 +64,7 @@ Die leere App und das Beispiel können nebeneinander liegen. Das Beispiel heisst
 2. Den Namen des Vaults genau so eingeben, wie er in Obsidian steht.
 3. Als Ordner «Flinis» stehen lassen und «Verbinden und testen» antippen.
 
-Danach öffnet jeder Eintrag kurz Obsidian und schreibt die Notiz «Flinis» mit der Jahreszahl neu. Änderungen in Obsidian kommen nicht zurück in die App.
+Jeder Eintrag ist sofort auf dem iPhone gespeichert. Mit «Senden» auf der Übersicht geht alles auf einmal in die Notiz «Flinis» mit der Jahreszahl. Nur dann öffnet sich Obsidian. Änderungen in Obsidian kommen nicht zurück in die App.
 
 ## Daten sichern und zurückholen
 

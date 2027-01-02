@@ -2,7 +2,7 @@
 import { laden, speichern } from './speicher.js';
 import { rechne, periodeVon } from './rechnen.js';
 import { alsTag } from './format.js';
-import { merkeAenderung, sende } from './obsidian.js';
+import { bereiteVor, merkeAenderung } from './obsidian.js';
 
 export const $ = (id) => document.getElementById(id);
 export const imBeispiel = new URLSearchParams(location.search).has('beispiel') || 'beispiel' in document.documentElement.dataset;
@@ -54,7 +54,7 @@ export function melde(text) {
   uhr = setTimeout(() => { $('meldung').textContent = ''; }, 4000);
 }
 
-// Erst speichern, dann anzeigen, dann an Obsidian übergeben. Muss direkt aus einem Antippen heraus laufen.
+// Erst speichern, dann anzeigen. Obsidian geht dabei nie auf, das passiert nur über «Senden».
 export function aendere(aenderung, text) {
   const daten = structuredClone(zustand.daten);
   aenderung(daten);
@@ -65,7 +65,7 @@ export function aendere(aenderung, text) {
     return false;
   }
   setze(daten);
-  if (!imBeispiel) { merkeAenderung(); sende(daten); }
+  if (!imBeispiel) { merkeAenderung(); bereiteVor(daten); }
   document.dispatchEvent(new Event('neu-zeichnen'));
   melde(imBeispiel ? `${text}. Im Beispiel wird nichts gespeichert.` : text);
   return true;
