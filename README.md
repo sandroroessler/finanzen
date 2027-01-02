@@ -11,6 +11,7 @@ Finanzplan als App fürs iPhone: Ausgaben eintragen, sehen was bis zum nächsten
 - **Quittungen:** `js/scanner.js` liest ein Foto mit [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0 (Apache 2.0, `lib/`) auf dem Gerät. `js/quittung.js` findet Laden, Datum, Total und Artikel und ordnet sie über Wortlisten zu. Was der Nutzer umstellt, merkt sich die App. Das Foto wird nicht gespeichert.
 - **Nach jeder Änderung:** in `sw.js` die Zahl bei `VERSION` erhöhen und `npm test` ausführen.
 - **Name und Symbol:** Die App heisst Flinis. Das Symbol steht in `icons/symbol.svg`, die drei PNG daneben sind daraus gemacht. Adresse, Speicher und Zwischenspeicher heissen weiter `finanzen`, sonst wären die Einträge auf dem Gerät weg.
+- **Steuern schätzen:** `js/steuern.js` rechnet, `js/schaetzer.js` zeigt das Blatt. Darin steht der Tarif der direkten Bundessteuer 2026. Neue Tarife kommen von der ESTV (Formular 58c). Kanton und Gemeinde laufen über eine Faustregel.
 - **Startanimation:** steht in `css/style.css` unter «Auftakt», wann sie läuft in `js/auftakt.js`.
 - **Aussehen:** Kacheln in `css/style.css`. Blau ist die App, Koralle sind Schulden, Grün ist Gespartes. Ein Posten kann im Plan mit `symbol` ein Symbol aus `js/symbole.js` bekommen.
 - **Schrift und Symbole:** [Figtree](https://github.com/erikdkennedy/figtree) (SIL Open Font License) und [Lucide](https://lucide.dev) (ISC), Lizenzen in `fonts/` und `js/`.

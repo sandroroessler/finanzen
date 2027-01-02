@@ -9,6 +9,7 @@ import { SCHLUESSEL, speichern } from './speicher.js';
 import { merkeAenderung } from './obsidian.js';
 import { symbol } from './symbole.js';
 import { annahmeBlatt } from './einstellungen.js';
+import { zeigeSchaetzer } from './schaetzer.js';
 
 const ersterMonat = () => Math.max(1, jetztNr());
 const zu = () => $('blatt').close();
@@ -59,12 +60,12 @@ export function zeigeKatalog() {
 
 // ---------- Felder
 
-const zahlfeld = (id, wert, mehr = {}) => neu('input', { id, inputmode: 'decimal', autocomplete: 'off', placeholder: '0.00', value: wert === null || wert === undefined ? '' : franken(wert), ...mehr });
+export const zahlfeld = (id, wert, mehr = {}) => neu('input', { id, inputmode: 'decimal', autocomplete: 'off', placeholder: '0.00', value: wert === null || wert === undefined ? '' : franken(wert), ...mehr });
 const namensfeld = (wert) => neu('input', { id: 'n-name', maxlength: 60, autocomplete: 'off', value: wert });
-const lies = (f) => leseBetrag(f.value.replace('%', ''));
+export const lies = (f) => leseBetrag(f.value.replace('%', ''));
 const zweier = (...felder) => neu('div', { class: 'zwei' }, felder);
 const schalter = (id, text, an, beim) => neu('label', { class: 'schalter' }, neu('input', { id, type: 'checkbox', checked: an, onchange: beim }), neu('span', {}, text));
-function fehlerfeld() {
+export function fehlerfeld() {
   const e = neu('p', { class: 'fehler', role: 'alert' });
   return [e, (text, feld) => { e.textContent = text; for (const f of document.querySelectorAll('#blatt [aria-invalid]')) f.removeAttribute('aria-invalid'); if (feld) { feld.setAttribute('aria-invalid', 'true'); feld.focus(); } }];
 }
@@ -240,7 +241,7 @@ export function zeigeBaustein(id) {
   // Besondere Regeln: Werte einzeln ändern
   const werte = annahmenVon(p.regel).map((x) => plan.annahmen.find((a) => a.id === x)).filter(Boolean);
   zeigeBlatt(p.name, neu('p', { class: 'hinweis' }, p.regel.art === 'offen' ? 'Dieser Baustein hat keinen festen Betrag. Du trägst ein, was anfällt.' : p.regel.art === 'monate' ? 'Dieser Betrag fällt je nach Monat verschieden aus. Du änderst hier den Grundwert.' : 'Diesen Betrag rechnet die App jeden Monat aus. Du kannst die Werte dahinter ändern.'),
-    werte.length > 0 && buch(...werte.map((a) => zeile(a.name, a.hinweis, a.art === 'prozent' ? `${franken(a.wert * 100)} %` : franken(a.wert), null, () => annahmeBlatt(a)))), loeschknopf(id, p.name));
+    werte.length > 0 && buch(...werte.map((a) => zeile(a.name, a.hinweis, a.art === 'prozent' ? `${franken(a.wert * 100)} %` : franken(a.wert), null, () => annahmeBlatt(a)))), p.regel.art === 'steuer' && neu('button', { class: 'knopf', onclick: zeigeSchaetzer }, 'Steuern schätzen'), loeschknopf(id, p.name));
 }
 
 // ---------- Von vorne beginnen

@@ -126,7 +126,8 @@ button.kachel { width: 100%; text-align: left; }
 dl { display: grid; gap: 7px; margin: 0; }
 dl div { display: flex; justify-content: space-between; gap: 12px; }
 dt { font-weight: 500; }
-dd { margin: 0; font-weight: 750; text-align: right; }
+dd { margin: 0; font-weight: 750; text-align: right; white-space: nowrap; }
+.ergebnis + .hinweis, form + .hinweis { margin-top: 12px; }
 .textlink { display: inline-flex; align-items: center; min-height: 44px; color: var(--blau-text); font-weight: 650; }
 
 /* Hinweis zu Obsidian */
