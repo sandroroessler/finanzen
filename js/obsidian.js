@@ -2,6 +2,7 @@
 // Eine Web-App darf auf dem iPhone nichts im Hintergrund an andere Apps schicken. Darum der kurze Wechsel.
 import { ANFANG, packe } from './uebernahme.js';
 import { notizText, notizAdresse, notizName } from './notiz.js';
+import { INFOS, INFO_NAME } from './infos.js';
 
 const MERKER = 'finanzen.obsidian';
 const LANG = 30000; // längere Notizen gehen über die Zwischenablage, sonst wird die Adresse zu lang
@@ -65,6 +66,20 @@ export async function sende(daten, immer = false) {
     return false;
   }
 }
+// Die Infos zur App als eigene Notiz im gleichen Ordner. Ändert nichts daran, was von den Einträgen noch offen ist.
+export async function sendeInfos({ einstellungen: { obsidian } }) {
+  if (!obsidian?.verbunden) return false;
+  const ging = new Promise((fertig) => {
+    const schluss = (ja) => { document.removeEventListener('visibilitychange', weg); removeEventListener('blur', weg); clearTimeout(uhr); fertig(ja); };
+    const weg = (e) => { if (e.type === 'blur' || document.hidden) schluss(true); };
+    document.addEventListener('visibilitychange', weg);
+    addEventListener('blur', weg);
+    const uhr = setTimeout(() => schluss(false), 4000);
+  });
+  oeffne(notizAdresse(obsidian, INFO_NAME, INFOS));
+  return ging;
+}
+
 // Länge schon beim Start kennen, damit der erste Eintrag den richtigen Weg nimmt
 export const bereiteVor = async (daten) => { try { laenge = encodeURIComponent(await textVon(daten)).length; } catch { /* dann ohne */ } };
 
