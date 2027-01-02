@@ -2,6 +2,7 @@
 import { $, neu, zustand, aendere, heute, melde, frage, imBeispiel } from './basis.js';
 import { franken, leseBetrag, tagKurz, MONATE } from './format.js';
 import { stand, sende } from './obsidian.js';
+import { sicherungsStand } from './sicherung.js';
 import { periodeVon } from './rechnen.js';
 import { symbol } from './symbole.js';
 
@@ -47,6 +48,8 @@ export const neueBuchung = (monat, posten, betrag, datum = heute(), notiz = '') 
 export function obsidianStreifen() {
   if (document.body.dataset.seite !== 'start') return null;
   if (imBeispiel) return neu('div', { class: 'streifen' }, neu('p', {}, 'Beispiel mit erfundenen Zahlen'), neu('a', { href: '#/notiz' }, 'Notiz ansehen'));
+  const sicherung = sicherungsStand();
+  if (sicherung) return sicherung.fehler ? neu('div', { class: 'streifen' }, neu('p', {}, 'Die automatische Sicherung klappt nicht.'), neu('a', { href: '#/einstellungen' }, 'Ansehen')) : null;
   const { obsidian } = zustand.daten.einstellungen;
   if (!obsidian?.verbunden) return neu('div', { class: 'streifen' }, neu('p', {}, 'Obsidian ist noch nicht verbunden.'), neu('a', { href: '#/einstellungen' }, 'Verbinden'));
   const { offen } = stand();
