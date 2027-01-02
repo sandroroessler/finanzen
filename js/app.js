@@ -62,6 +62,27 @@ async function ladeBeispiel() {
 
 const beendeAuftakt = beginneAuftakt();
 
+// Auf dem iPhone liegt die Tastatur über der Seite. Oft schiebt das iPhone zusätzlich die ganze Seite nach oben (offsetTop).
+// Das Blatt rückt nur um das, was dann noch verdeckt ist, und wird höchstens so hoch wie der sichtbare Teil.
+function folgeTastatur() {
+  const sicht = window.visualViewport;
+  if (!sicht) return;
+  const wurzel = document.documentElement;
+  const passeAn = () => {
+    const offen = sicht.scale < 1.05 && innerHeight - sicht.height > 140;
+    wurzel.classList.toggle('tastatur', offen);
+    wurzel.style.setProperty('--tastatur', `${offen ? Math.max(0, Math.round(innerHeight - sicht.height - sicht.offsetTop)) : 0}px`);
+    if (offen) wurzel.style.setProperty('--sicht', `${Math.round(sicht.height)}px`); else wurzel.style.removeProperty('--sicht');
+    // Das Feld, in dem man schreibt, muss zu sehen sein
+    const [blatt, feld] = [$('blatt'), document.activeElement];
+    if (!offen || !blatt.open || !blatt.contains(feld) || feld === blatt) return;
+    const [b, f] = [blatt.getBoundingClientRect(), feld.getBoundingClientRect()];
+    if (f.top < b.top + 40 || f.bottom > b.bottom - 90) blatt.scrollTop += f.top - b.top - (b.height - f.height) / 2;
+  };
+  sicht.addEventListener('resize', passeAn);
+  sicht.addEventListener('scroll', passeAn);
+}
+
 async function start() {
   if (imBeispiel) await ladeBeispiel();
   for (const e of document.querySelectorAll('[data-symbol]')) e.prepend(symbol(e.dataset.symbol));
@@ -73,9 +94,7 @@ async function start() {
     return link;
   };
   const link = nimmLink();
-  // Auf dem iPhone liegt die Tastatur über der Seite. Das Blatt rückt darum nach oben.
-  const sicht = window.visualViewport;
-  sicht?.addEventListener('resize', () => document.documentElement.style.setProperty('--tastatur', `${Math.max(0, Math.round(innerHeight - sicht.height))}px`));
+  folgeTastatur();
   history.scrollRestoration = 'manual';
   zeichne();
   addEventListener('hashchange', () => { const l = nimmLink(); $('blatt').close(); zeichne(); if (l) uebernimmLink(l); });
