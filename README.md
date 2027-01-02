@@ -12,6 +12,7 @@ Finanzplan als App fürs iPhone: Ausgaben eintragen, sehen was bis zum nächsten
 - **Nach jeder Änderung:** in `sw.js` die Zahl bei `VERSION` erhöhen und `npm test` ausführen.
 - **Name und Symbol:** Die App heisst Flinis. Das Symbol steht in `icons/symbol.svg`, die drei PNG daneben sind daraus gemacht. Adresse, Speicher und Zwischenspeicher heissen weiter `finanzen`, sonst wären die Einträge auf dem Gerät weg.
 - **Zwei Adressen:** `./` ist die eigene App und beginnt leer. `./?beispiel` zeigt erfundene Zahlen, speichert nichts und hat mit `beispiel.webmanifest` einen eigenen Namen auf dem Home-Bildschirm.
+- **Online-Sicherung:** `js/sicherung.js` legt die Notiz über die GitHub-Schnittstelle in ein privates Projekt, 15 Sekunden nach der letzten Änderung und beim Schliessen. Der Zugangsschlüssel liegt nur im Speicher des Geräts unter `finanzen.sicherung`, nie in den Daten.
 - **Infos:** `js/infos.js` ist die Anleitung, als Seite unter `#/infos` und als Notiz für den Obsidian-Ordner. Bei neuen Funktionen nachführen.
 - **Zahltage:** `tag` beim Posten im Plan (1 bis 31). `js/termine.js` rechnet Datum, Offenes und Kalenderdatei, `js/zahltage.js` zeigt es.
 - **Schneller schuldenfrei:** `js/tilgen.js` rechnet die Schulden über das Jahr hinaus, `js/schuldenrechner.js` zeigt das Blatt. Ohne Extra muss genau der Plan herauskommen.

@@ -6,6 +6,7 @@ import { entpacke } from './uebernahme.js';
 import { bereinigePfad, notizName, notizText } from './notiz.js';
 import { sende, sendeInfos, stand, zurueck, merkeAenderung } from './obsidian.js';
 import { INFOS, INFO_NAME } from './infos.js';
+import { holeSicherung, merkeZugang, merkeZumSichern, pruefeZugang, schalteAus, schalteEin, sicherungsStand } from './sicherung.js';
 import { zeigeNeuerPlan } from './baukasten.js';
 import { gruppe, buch, zeile, zeigeBlatt, eingabe, kopf } from './buch.js';
 
@@ -29,6 +30,7 @@ async function uebernimm(lies) {
   } catch { melde('Speichern hat nicht geklappt. Ist der Gerätespeicher voll?'); return false; }
   setze(daten);
   merkeAenderung();
+  merkeZumSichern(daten);
   setzeDesign();
   location.hash = '#/start';
   document.dispatchEvent(new Event('neu-zeichnen'));
@@ -47,9 +49,52 @@ const dateiWahl = () => {
   return [feld, neu('button', { class: 'knopf', onclick: () => feld.click() }, 'Aus Datei zurückholen')];
 };
 
+// ---------- Automatische Online-Sicherung
+
+export function sicherungsText() {
+  const s = sicherungsStand();
+  if (!s) return '';
+  const wann = s.zeit && new Date(s.zeit);
+  return [s.fehler ?? (s.offen ? 'Neues wird gleich gesichert.' : 'Alles gesichert.'), wann ? `Zuletzt am ${tagKurz(alsTag(wann))} um ${uhrzeit(wann)} Uhr.` : ''].filter(Boolean).join(' ');
+}
+function sicherungsFormular() {
+  const s = sicherungsStand();
+  if (s && zustand.daten) {
+    return gruppe('Automatische Sicherung', null, neu('p', { class: 'hinweis' }, `Flinis sichert von selbst nach «${s.projekt}», kurz nach jeder Änderung und beim Schliessen.`), neu('p', { class: s.fehler ? 'fehler' : 'hinweis', id: 'sicherung-stand', role: 'status' }, sicherungsText()),
+      neu('button', { class: 'knopf rot', onclick: async () => { if (await frage('Die automatische Sicherung ausschalten? Was schon gesichert ist, bleibt bei GitHub.', 'Ausschalten')) { schalteAus(); document.dispatchEvent(new Event('neu-zeichnen')); } } }, 'Sicherung ausschalten'));
+  }
+  const projekt = roh('s-projekt', { placeholder: 'name/projekt' });
+  const schluessel = roh('s-schluessel', { type: 'password', placeholder: 'github_pat_…' });
+  const fehler = neu('p', { class: 'fehler', role: 'alert' });
+  const knopf = neu('button', { type: 'submit', class: 'knopf voll' }, zustand.daten ? 'Einschalten' : 'Sicherung suchen');
+  return neu('form', { novalidate: true, onsubmit: async (e) => {
+    e.preventDefault();
+    const p = projekt.value.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, '');
+    const k = schluessel.value.trim();
+    fehler.textContent = '';
+    if (!/^[\w.-]+\/[\w.-]+$/.test(p)) { fehler.textContent = 'Gib das Projekt so ein: name/projekt.'; projekt.focus(); return; }
+    if (!/^[\w-]{20,}$/.test(k)) { fehler.textContent = 'Füge den ganzen Zugangsschlüssel ein.'; schluessel.focus(); return; }
+    knopf.disabled = true;
+    try {
+      const [letzte] = await pruefeZugang(p, k);
+      if (letzte && (!zustand.daten || await frage(`Dort liegt schon die Sicherung «${letzte}». Willst du sie hierher holen?`, 'Hierher holen', 'Nein, neu sichern'))) {
+        const text = await holeSicherung(p, k, letzte);
+        if (await uebernimm(() => entpacke(text))) merkeZugang(p, k);
+        return;
+      }
+      if (!zustand.daten) { fehler.textContent = 'In diesem Projekt liegt noch keine Sicherung.'; return; }
+      const problem = await schalteEin(p, k, zustand.daten);
+      if (problem) { schalteAus(); fehler.textContent = problem; return; }
+      document.dispatchEvent(new Event('neu-zeichnen'));
+      melde('Eingeschaltet und zum ersten Mal gesichert.');
+    } catch (f) { fehler.textContent = f.message; } finally { knopf.disabled = false; }
+  } }, gruppe(zustand.daten ? 'Automatische Sicherung' : 'Online-Sicherung zurückholen', null, zustand.daten && neu('p', { class: 'hinweis' }, 'Flinis legt von selbst eine Kopie in dein eigenes, privates GitHub-Projekt. Deine Zahlen liegen dann auch dort.'),
+    eingabe('Privates GitHub-Projekt', projekt), eingabe('Zugangsschlüssel', schluessel), fehler, knopf));
+}
+
 export function zeigeWillkommen() {
   $('feld').replaceChildren(neu('h1', {}, 'Flinis'), neu('p', {}, 'Noch kein Plan auf diesem Gerät.'));
-  $('inhalt').replaceChildren(neu('div', { class: 'kachel' }, neu('p', {}, 'Stell dir deinen Finanzplan aus Bausteinen zusammen. Er bleibt auf diesem Gerät.'), neu('button', { class: 'knopf voll', onclick: zeigeNeuerPlan }, 'Selbst zusammenstellen')), neu('div', { class: 'kachel' }, neu('p', {}, 'Hast du schon einen Plan? Dann hol ihn mit deinem Link oder aus einer Datei.'), linkFormular(), dateiWahl(), neu('a', { class: 'knopf', href: './?beispiel' }, 'Beispiel mit erfundenen Zahlen'), neu('a', { class: 'knopf', href: '#/infos' }, 'Infos und Anleitung')));
+  $('inhalt').replaceChildren(neu('div', { class: 'kachel' }, neu('p', {}, 'Stell dir deinen Finanzplan aus Bausteinen zusammen. Er bleibt auf diesem Gerät.'), neu('button', { class: 'knopf voll', onclick: zeigeNeuerPlan }, 'Selbst zusammenstellen')), neu('div', { class: 'kachel' }, neu('p', {}, 'Hast du schon einen Plan? Dann hol ihn mit deinem Link oder aus einer Datei.'), linkFormular(), dateiWahl(), neu('button', { class: 'knopf', onclick: () => zeigeBlatt('Online-Sicherung', sicherungsFormular()) }, 'Aus der Online-Sicherung holen'), neu('a', { class: 'knopf', href: './?beispiel' }, 'Beispiel mit erfundenen Zahlen'), neu('a', { class: 'knopf', href: '#/infos' }, 'Infos und Anleitung')));
 }
 
 // ---------- Einstellungen
@@ -98,6 +143,7 @@ export function zeigeEinstellungen() {
   const design = neu('select', { id: 'design', onchange: (e) => { if (stelleEin((x) => { x.design = e.target.value; })) setzeDesign(); } }, [['auto', 'Wie das Gerät'], ['hell', 'Hell'], ['dunkel', 'Dunkel']].map(([w, t]) => neu('option', { value: w, selected: w === (zustand.daten.einstellungen.design ?? 'auto') }, t)));
   kopf('Einstellungen', '', '#/start', 'Übersicht');
   $('inhalt').replaceChildren(...[imBeispiel ? gruppe('Obsidian', null, neu('p', { class: 'hinweis' }, 'In der richtigen App verbindest du hier deinen Vault. Danach bringt «Senden» auf der Übersicht alle Einträge auf einmal in die Notiz. Im Beispiel ist das ausgeschaltet.')) : obsidianFormular(),
+    !imBeispiel && sicherungsFormular(),
     gruppe('Plan', null, buch(zeile('Annahmen', 'Lohn, Raten, Zinsen und Startwerte', 'Ändern', null, () => { location.hash = '#/annahmen'; }))),
     gruppe('Aussehen', null, eingabe('Hell oder dunkel', design)),
     gruppe('Notizen', null, buch(zeile('So sieht die Notiz in Obsidian aus', null, 'Ansehen', null, () => { location.hash = '#/notiz'; }), zeile('Infos und Anleitung', 'Auch für deinen Ordner in Obsidian', 'Ansehen', null, () => { location.hash = '#/infos'; }))),

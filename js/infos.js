@@ -69,13 +69,14 @@ Jeder Eintrag ist sofort auf dem iPhone gespeichert. Mit «Senden» auf der Übe
 ## Daten sichern und zurückholen
 
 - Die Daten liegen nur auf dem Gerät. Wird die App gelöscht, können sie weg sein.
-- **Sichern:** In den Einstellungen als Datei sichern oder Obsidian verbinden.
+- **Automatisch sichern:** In den Einstellungen die Online-Sicherung einschalten. Sie braucht ein privates GitHub-Projekt und einen Zugangsschlüssel nur für dieses Projekt.
+- **Von Hand sichern:** In den Einstellungen als Datei sichern oder Obsidian verbinden.
 - **Zurückholen:** Die ganze Notiz «Flinis» mit der Jahreszahl kopieren und in der App bei «Link einfügen» einsetzen.
 - Diese Notiz enthält alle Zahlen. Gib sie nicht weiter.
 
 ## Gut zu wissen
 
-- Es gibt keinen Server, kein Konto und keine Verbindung zur Bank.
+- Es gibt keinen eigenen Server, kein Konto und keine Verbindung zur Bank. Ins Internet geht nur die Online-Sicherung, und nur wenn du sie einschaltest.
 - Neue Fassungen lädt die App selbst. Welche läuft, steht ganz unten in den Einstellungen.
 - Der Plan gilt für ein Jahr. Der Wechsel ins nächste Jahr wird noch gebaut.
 `;

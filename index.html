@@ -2,8 +2,8 @@
 <html lang="de-CH">
 <head>
   <meta charset="utf-8">
-  <!-- Die App lädt nur Dateien von ihrer eigenen Adresse und schickt nichts ins Internet. «wasm-unsafe-eval» braucht die Texterkennung in lib/. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- Die App lädt nur Dateien von ihrer eigenen Adresse. Ins Internet geht nur die Online-Sicherung zu api.github.com, und nur wenn man sie einrichtet. «wasm-unsafe-eval» braucht die Texterkennung in lib/. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Flinis</title>
   <meta name="theme-color" content="#f2f4fb">

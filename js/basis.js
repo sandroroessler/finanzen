@@ -3,6 +3,7 @@ import { laden, speichern } from './speicher.js';
 import { rechne, periodeVon } from './rechnen.js';
 import { alsTag } from './format.js';
 import { bereiteVor, merkeAenderung } from './obsidian.js';
+import { merkeZumSichern } from './sicherung.js';
 
 export const $ = (id) => document.getElementById(id);
 export const imBeispiel = new URLSearchParams(location.search).has('beispiel') || 'beispiel' in document.documentElement.dataset;
@@ -65,7 +66,7 @@ export function aendere(aenderung, text) {
     return false;
   }
   setze(daten);
-  if (!imBeispiel) { merkeAenderung(); bereiteVor(daten); }
+  if (!imBeispiel) { merkeAenderung(); bereiteVor(daten); merkeZumSichern(daten); }
   document.dispatchEvent(new Event('neu-zeichnen'));
   melde(imBeispiel ? `${text}. Im Beispiel wird nichts gespeichert.` : text);
   return true;

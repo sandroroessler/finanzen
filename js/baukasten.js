@@ -7,6 +7,7 @@ import { ALLE, aenderePosten, aendereSchuld, annahmenVon, einfach, entferne, fue
 import { buch, eingabe, gruppe, kopf, postenSymbol, symbolVon, zeichne, zeigeBlatt, zeile } from './buch.js';
 import { SCHLUESSEL, speichern } from './speicher.js';
 import { merkeAenderung } from './obsidian.js';
+import { merkeZumSichern } from './sicherung.js';
 import { symbol } from './symbole.js';
 import { annahmeBlatt } from './einstellungen.js';
 import { zeigeSchaetzer } from './schaetzer.js';
@@ -263,6 +264,7 @@ export function zeigeNeuerPlan() {
         if (zustand.daten) localStorage.setItem(`${SCHLUESSEL}.vorher`, JSON.stringify(zustand.daten));
         speichern(daten);
         merkeAenderung();
+        merkeZumSichern(daten);
       }
     } catch { sage('Speichern hat nicht geklappt. Ist der Gerätespeicher voll?'); return; }
     setze(daten);
