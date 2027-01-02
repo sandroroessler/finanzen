@@ -7,6 +7,7 @@ import { symbol } from './symbole.js';
 import { verlauf } from './kredit.js';
 import { wannFertig, zeigeBaustein } from './baukasten.js';
 import { zeigeSchaetzer } from './schaetzer.js';
+import { hatSchulden, zeigeSchuldenrechner } from './schuldenrechner.js';
 
 const fuelle = (...inhalt) => $('inhalt').replaceChildren(...inhalt.flat().filter(Boolean));
 const ende = (nr) => tagKurz(endeVon(nr, zustand.daten.plan).toISOString().slice(0, 10));
@@ -86,6 +87,7 @@ export function zeigeSchulden(id) {
   const schalter = kontenKopf('schulden');
   if (!plan.schulden.length && !plan.steuern.length) { fuelle(schalter, leer('Keine Schulden erfasst. Kredite, Karten und Raten fügst du als Baustein hinzu.'), schaetzen()); return; }
   fuelle(schalter, neu('section', { class: 'kachel ring' }, neu('div', {}, ring(weg), neu('p', {}, neu('strong', {}, franken(j.schuld.jetzt, 0)), neu('small', {}, 'noch offen'))), neu('span', {}, `${Math.round(weg * 100)} % geschafft. Ende Jahr noch `, neu('b', {}, franken(monate[11].schuld.ende)))),
+    hatSchulden() && neu('button', { class: 'knopf', onclick: zeigeSchuldenrechner }, 'Schneller schuldenfrei?'),
     obsidianStreifen(),
     j.schulden.map((s, i) => { const a = s.start; const post = plan.schulden[i].posten; return neu('button', { class: 'kachel schuldkarte', onclick: () => zeigeBaustein(post) }, neu('span', { class: 'zeile' }, postenSymbol(post), neu('span', { class: 'text' }, s.name, neu('small', {}, wann(i))), neu('strong', { class: 'wert' }, franken(s.jetzt))), balken(a ? 1 - s.jetzt / a : 1, 'schuldfarbe')); }),
     neu('section', { class: 'gruppe' }, neu('div', { class: 'titel' }, neu('h2', {}, `Ende ${m.name}`), neu('span', {}, franken(m.schuld.ende))), saeulen((x) => x.schuld.ende, nr, (n) => location.replace(`#/schulden/${n}`), 'Schulden am Monatsende', 'schuldfarbe'),
